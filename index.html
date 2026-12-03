@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Neon cyberpunk portfolio for Imron Rosdiana — senior frontend engineer crafting modern web and mobile experiences."
+    />
+    <meta property="og:title" content="Imron World — Senior Frontend Engineer" />
+    <meta
+      property="og:description"
+      content="Neon cyberpunk portfolio for Imron Rosdiana — senior frontend engineer crafting modern web and mobile experiences."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#05060b" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" as="image" href="%BASE_URL%images/workspace.webp" fetchpriority="high" />
+    <title>Imron World — Senior Frontend Engineer</title>
+    <script>
+      (() => {
+        const root = document.documentElement;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        root.setAttribute("data-motion", "js");
+        window.setTimeout(() => {
+          if (!window.__motionReady) root.removeAttribute("data-motion");
+        }, 2500);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

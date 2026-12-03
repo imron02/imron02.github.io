@@ -14,28 +14,27 @@ const bar = cva("block h-full rounded-[inherit] transition-[width] duration-200 
   defaultVariants: { tone: "primary" },
 });
 
+export type ProgressTone = "primary" | "secondary" | "gold" | "success" | "danger";
+
 export interface ProgressBarProps {
   value: number;
   label: string;
-  tone?: "primary" | "secondary" | "gold" | "success" | "danger";
-  size?: "sm" | "md";
-  class?: string;
+  tone?: ProgressTone;
+  className?: string;
 }
 
 export default function ProgressBar({
   value,
   label,
   tone = "primary",
-  size = "sm",
-  class: className,
+  className,
 }: ProgressBarProps) {
   const clamped = Math.min(100, Math.max(0, value));
 
   return (
     <div
-      class={cn(
+      className={cn(
         "w-full h-1 rounded-xs bg-[color-mix(in_srgb,var(--color-text-primary)_7%,transparent)] overflow-hidden",
-        size === "md" ? "h-1.5" : "",
         className,
       )}
       role="progressbar"
@@ -44,7 +43,7 @@ export default function ProgressBar({
       aria-valuemax={100}
       aria-valuenow={Math.round(clamped)}
     >
-      <span class={bar({ tone })} style={{ width: `${clamped}%` }} />
+      <span className={bar({ tone })} style={{ width: `${clamped}%` }} />
     </div>
   );
 }

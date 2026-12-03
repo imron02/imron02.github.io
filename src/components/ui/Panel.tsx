@@ -1,5 +1,5 @@
 import { cva } from "class-variance-authority";
-import type { HTMLAttributes } from "preact";
+import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 const panel = cva("relative flex min-w-0 text-left", {
@@ -41,36 +41,39 @@ const spine = cva("flex-[0_0_2px] w-0.5 self-stretch", {
   },
 });
 
-export interface PanelProps extends Omit<HTMLAttributes<HTMLElement>, "ref" | "role"> {
+export type PanelAccent = "primary" | "secondary" | "gold" | "pink" | "danger";
+
+export interface PanelProps extends Omit<HTMLAttributes<HTMLElement>, "className" | "children"> {
   variant?: "hud" | "glass" | "floating" | "modal";
-  accent?: "primary" | "secondary" | "gold" | "pink" | "danger";
+  accent?: PanelAccent;
   as?: "section" | "aside" | "nav" | "div" | "article";
-  bodyClass?: string;
+  className?: string;
+  bodyClassName?: string;
   spine?: boolean;
-  spineClass?: string;
+  spineClassName?: string;
+  children?: ReactNode;
 }
 
 export default function Panel({
   variant = "hud",
   accent,
-  as = "section",
+  as: Tag = "section",
   spine: spineEnabled = true,
-  bodyClass,
-  spineClass,
-  class: className,
+  className,
+  bodyClassName,
+  spineClassName,
   children,
   ...rest
 }: PanelProps) {
-  const Tag = as;
   const showsSpine = spineEnabled && (variant === "hud" || variant === "glass");
   const spineAccent = accent ?? (variant === "glass" ? "secondary" : "primary");
 
   return (
-    <Tag class={cn(panel({ variant }), className)} {...rest}>
+    <Tag className={cn(panel({ variant }), className)} {...rest}>
       {showsSpine ? (
-        <span class={cn(spine({ accent: spineAccent }), spineClass)} aria-hidden="true" />
+        <span className={cn(spine({ accent: spineAccent }), spineClassName)} aria-hidden="true" />
       ) : null}
-      <div class={cn(body({ variant }), bodyClass)}>{children}</div>
+      <div className={cn(body({ variant }), bodyClassName)}>{children}</div>
     </Tag>
   );
 }

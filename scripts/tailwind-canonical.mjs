@@ -11,7 +11,7 @@ import { __unstable__loadDesignSystem } from "tailwindcss";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const STYLESHEET = path.join(ROOT, "src/styles/global.css");
-const SCANNED = /\.(tsx|ts|astro)$/;
+const SCANNED = /\.(tsx|ts)$/;
 const WRITE = process.argv.includes("--write");
 
 const require = createRequire(path.join(ROOT, "package.json"));

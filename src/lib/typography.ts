@@ -16,7 +16,3 @@ export const text = cva("m-0", {
     },
   },
 });
-
-/** Gradient-filled text used by LoadingScreen and the welcome title. */
-export const gradientText =
-  "bg-[linear-gradient(90deg,var(--color-text-primary)_0%,var(--color-primary-hover)_55%,var(--color-secondary)_100%)] bg-clip-text text-transparent";

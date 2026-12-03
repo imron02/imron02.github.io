@@ -1,51 +1,86 @@
 # World scene
 
-> Read when: change opening-screen backdrop, hero art, fades, petals, or world assets.
+> Read when: changing the 3D hero scene, backdrop, code rain, or asset policy.
 
-Home world = flat layer stack rendered by `src/components/world/WorldScene.astro` — static Astro, no island, no canvas. Every position = percentage of 1920×1080 design frame (`qlSqT` in `design/CV-Game.pen`); `mobile:` variant re-maps to 430×932 frame (`NG14P`). All styling = Tailwind utilities inline in `.astro` markup.
+The site has one WebGL canvas (`HoloCore` in the home section) over a fixed CSS backdrop, plus one 2D code-rain canvas. No other 3D runtime exists; every other depth effect uses CSS 3D and GSAP.
 
-## Layer stack
+## HoloCore — the single WebGL scene
 
-Desktop order bottom → top:
+`src/three/HoloCore.ts` renders one scene with Three.js geometry and camera math, and a dedicated WebGL 2 renderer: shader-displaced country land masks on a sphere, an atmospheric rim, a seeded particle halo, and an orbit ring. `src/components/three/HoloCore.tsx` lazy-loads it when its container enters the viewport. `HoloCoreFallback.tsx` stays visible until the first frame renders or if WebGL initialization/context fails.
 
-| Layer | Element | Geometry (1920×1080) | Style |
-|---|---|---|---|
-| Background | root `<Image>` (`z-0`, `object-cover object-center`) | full bleed | `images/world-bg.webp` |
-| Ambient | first radial `<div>` (`z-[1]`) | 180,420 · 1000×660 | radial primary-dark → secondary → transparent, opacity 0.5, blur 60 |
-| Fog | horizontal band `<div>` (`z-[2]`) | 0,700 · 100%×200 | horizontal secondary gradient, opacity 0.35, blur 60 |
-| Aura | character halo `<div>` (`z-[3]`) | 560,270 · 660×700 | radial primary, opacity 0.7 |
-| Shadow | ground shadow `<div>` (`z-[4]`) | 700,804 · 340×32 | radial void, opacity 0.55, blur 8 |
-| Character | `<div>` wrapper (`z-[5]`) around one `<picture>` whose inner image is an `astro:assets` `<Image>` | 678,392 · 433×687 | `images/character.webp` (desktop), `character-mobile.webp` via `media="(max-width: 1023px)"`, `object-fit: cover` |
-| Petals | petal `<span>`s (`z-[6]`) ×16 desktop + 7 mobile | `--x --y --w --h --rot` custom props | `rounded-full`, accent-pink, `--o` opacity |
-| Fades | left/right `<span>`s (left `z-[7]` + right no z-index, both `mobile:hidden`) + top/bottom (`mobile:z-[1]`) | see utilities | void gradients as `bg-[linear-gradient(...)]` |
+| Rule                       | Implementation                                                                                                              |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| One WebGL context per page | Hero only; never add another WebGL canvas                                                                                   |
+| Lazy chunk                 | Dynamic import of `src/three/HoloCore.ts` when the HoloCore container enters the viewport; main JS does not import Three.js |
+| Bundle (2026-12-03)        | Initial JS 99.99 KB gzip; lazy HoloCore 65.66 KB gzip                                                                       |
+| DPR caps                   | 1.25 mobile / 1.5 tablet / 1.75 desktop (`HOLO_MAX_DPR` in `src/lib/motion/config.ts`)                                      |
+| Particle caps              | 900 / 1800 / 3200, seeded layout; breakpoint changes select a draw count from the same buffer                               |
+| Scroll response            | `setProgress()` updates country extrusion; scene rotation runs only while visible and motion is allowed                     |
+| Pause                      | Passive scroll tracking stops the loop offscreen; `visibilitychange` stops it in hidden tabs                                |
+| Context loss               | `webglcontextlost` disposes the scene; CSS fallback remains visible                                                         |
+| No WebGL                   | Initialization failure leaves CSS fallback visible                                                                          |
+| Reduced motion             | One static, flat-land frame; no animation loop                                                                              |
+| Unmount                    | Cancels pending mask creation and releases buffers, programs, textures, and the animation frame                             |
+| Layout                     | Container reserves `100dvh`; canvas fills it and fits the sphere inside the shorter axis                                    |
+| Semantics                  | Canvas and scene wrapper are `aria-hidden`; adjacent hero copy conveys meaning                                              |
 
-Mobile reorders via `z-index`: two fades sit directly on background, then ambient, fog, aura add light on top; character and petals stay above. Left/right fades and shadow hidden, character swaps to `character-mobile.webp` (`object-fit: contain`, right-aligned), seven mobile petals replace desktop sixteen.
+Country rings use lossless delta encoding at the existing 1/100-degree precision. Mask rasterization yields to the browser between batches.
 
-## Assets
+## Backdrop layer stack
 
-`design/CV-Game-assets/` = local source-art archive (gitignored; not in repo). `public/images/` holds shipped WebP versions:
+`src/components/cyber/Backdrop.tsx` renders once from `App`, before the page content. It is fixed, `pointer-events-none`, `aria-hidden`, and static except for a CSS scan sweep.
 
-| Output | Source | Notes |
-|---|---|---|
-| `world-bg.webp` | `generated-3.png` | 1376×768, cover crop |
-| `character.webp` | `generated.webp` | cropped to alpha bbox `(430,16)-(897,756)`, then upscaled 2× → 934×1480 (2× DPR: DPR2/3 screens never upscale the bitmap); design's `cover` + scale-3.027 transform pre-applied by crop |
-| `character-mobile.webp` | `char-cutout-fade.png` | cropped to `(431,22)-(894,514)`, then upscaled 2× → 926×984 (2× DPR) |
-| `avatar.webp` | `generated-2.png` | 320×320 face crop |
-| `quest-01…03.webp` | `generated-4/5/6.png` | 640×272, q80 |
-| `quest-04.webp` | `stock-quest-05-ai-experiments.jpg` | 640×272, q80 |
+Bottom → top:
 
-Regenerate with Pillow (WebP alpha survives; verify `mode == "RGBA"` for character files). Character recipe: premultiplied LANCZOS 2× (resize on `r·a, g·a, b·a` channels, then unpremultiply — plain RGBA resize bleeds transparent colour into hair edges), RGB-only `UnsharpMask(radius=1.4, percent=50, threshold=2)` with alpha untouched (sharpening alpha makes silhouette halos), save WebP `quality=82, method=6, alpha_quality=100` as RGBA. Never ship PNG sources.
+| Layer     | Style                                                                                    |
+| --------- | ---------------------------------------------------------------------------------------- |
+| Base      | `bg-bg` (`#05060b`)                                                                      |
+| Aurora    | radial gradients (magenta top-left, cyan bottom-right) + violet centre bloom, `blur-3xl` |
+| Grid      | `cyber-grid` utility: 40px lines from `--grid-size`, opacity `--grid-opacity`            |
+| Scanlines | `cyber-scanlines`: 1px line every `--scanline-gap` (3px), opacity `--scanline-opacity`   |
+| Noise     | `cyber-noise`: 3px repeating-conic grain, opacity `--noise-opacity`                      |
+| Vignette  | radial gradient transparent centre → `--color-bg` edge                                   |
+| Sweep     | 1px horizontal gradient line, `motion-safe:animate-scan-sweep`                           |
 
-## Motion
+Every color comes from an `@theme` token or `color-mix()`. No image. The backdrop stays behind content (`main` is `relative z-10`).
 
-Petal drift uses `motion-safe:animate-petal-float` — alternating petals use `motion-safe:animate-petal-float-long` (old `:nth-of-type(odd)` counted all span siblings and four decorative spans precede petals, so even array indices get long animation). Welcome-panel float = `motion-safe:animate-panel-float` on `WelcomePanel`. Global `prefers-reduced-motion: reduce` block in `global.css` pins animation to 0.01 ms. New backdrop motion must follow same `motion-safe:` pattern.
+## Code rain
 
-## Invariants
+`src/components/cyber/CodeRain.tsx` mounts only in the home hero, behind content inside an isolated section.
 
-- `WorldScene` renders once in `index.astro` before HUD, with `aria-hidden="true"` and empty `alt` on background and character images.
-- Background and character art render through `astro:assets` `<Image>` with `width`/`height` set. Both `src` values stay `public/images/*` strings, so Astro passes them through unoptimized (no `srcset`, no re-encode) — the component buys the CLS guard and satisfies the dev-toolbar `perf-use-image-component` audit.
-- `<picture>` + raw `<source media>` stays native for the character because `Picture` cannot art-direct two separate files by media query; only its inner image is an `<Image>`.
-- Background image = `priority` (eager + `fetchpriority="high"`) with explicit `decoding="async"`; `LoadingScreen` also preloads it with `new Image()`.
-- `astro:assets` is Astro-only. Preact islands (`QuestBoard`, `ProjectsArchive`) render plain `<img>` with `width`/`height` for the same CLS guard — do not try to import `astro:assets` there.
-- Every colour derives from `@theme` tokens via `color-mix()`; no raw hex.
-- Do not add canvas, WebGL, or animation loop. World intentionally static layers.
+- Canvas DPR capped at 1.5; columns capped at 90 and derived from width.
+- `requestAnimationFrame` loop throttled to ~20 fps; glyphs use primary/secondary neon tokens.
+- `IntersectionObserver` pauses offscreen; `visibilitychange` pauses hidden tabs.
+- Reduced motion skips setup entirely; canvas is absent.
+- `aria-hidden`; no interaction or layout contribution.
+
+## Image treatment
+
+Site art remains existing WebP files in `public/images/`. Neon treatment comes from CSS, not added assets.
+
+| Art                               | Treatment                                                                                                                                     |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `workspace.webp`                  | Hero frame: `saturate(0.75) contrast(1.15)`, magenta/cyan blend overlay, bottom fade, scanlines, `data-tilt="panel"` + `data-parallax="0.05"` |
+| `quest-01…18.webp`                | Project thumbnails: dimmed at rest, scale + full opacity on hover, gradient fade into card body                                               |
+| `avatar.webp` / `character*.webp` | Existing content art; CSS-only treatment                                                                                                      |
+| Page backgrounds                  | None. `Backdrop` fills viewport; content panels use `bg-surface*`                                                                             |
+
+Rules:
+
+- Images keep explicit `width`/`height`; hero art uses eager loading, high fetch priority, and async decoding.
+- Decorative images use `alt=""`.
+- Tilt applies to card wrappers, never text nodes.
+- Parallax scales per breakpoint and is disabled under reduced motion.
+
+## Asset policy
+
+- No new images, fonts, textures, or media without explicit approval.
+- Textures use CSS gradients/utilities and theme tokens.
+- Extend the existing WebP set only when a page needs a new crop; regenerate from `design/CV-Game-assets/` using the documented Pillow recipe.
+- Public asset paths use `asset()` from `src/lib/asset.ts`, prefixing `import.meta.env.BASE_URL`.
+
+## Motion invariants
+
+- Backdrop motion is CSS-only and `motion-safe:`; GSAP never drives these layers.
+- Reduced-motion CSS neutralizes animation; JS motion listener removes reveal pre-states and stops WebGL loops.
+- Code rain and boot overlay are absent under reduced motion.

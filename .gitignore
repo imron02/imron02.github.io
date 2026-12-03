@@ -5,3 +5,12 @@ dist/
 .omp/
 design/
 .agents/
+tasks/
+/.opencode/
+/opencode.jsonc
+/.mcp.json
+/.playwright-mcp/
+/.commandcode/
+/globe-*.png
+/header-[0-9]*.png
+/mobile-header-*.png

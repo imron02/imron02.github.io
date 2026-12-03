@@ -1,5 +1,5 @@
 import { cva } from "class-variance-authority";
-import type { ComponentChildren, HTMLAttributes } from "preact";
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "disabled";
@@ -25,64 +25,91 @@ const button = cva(
   },
 );
 
-export interface ButtonProps extends Omit<HTMLAttributes<HTMLElement>, "ref" | "role"> {
+interface CommonProps {
   variant?: ButtonVariant;
-  icon?: ComponentChildren;
-  trailingIcon?: ComponentChildren;
-  href?: string;
-  external?: boolean;
+  icon?: ReactNode;
+  trailingIcon?: ReactNode;
+  className?: string;
   disabled?: boolean;
-  type?: "button" | "submit" | "reset";
+  children?: ReactNode;
 }
+
+export type ButtonProps = CommonProps &
+  (
+    | ({ href: string; external?: boolean } & Omit<
+        AnchorHTMLAttributes<HTMLAnchorElement>,
+        "href" | "className" | "children"
+      >)
+    | ({ href?: undefined; type?: "button" | "submit" | "reset" } & Omit<
+        ButtonHTMLAttributes<HTMLButtonElement>,
+        "type" | "className" | "children"
+      >)
+  );
 
 export default function Button({
   variant = "primary",
   icon,
   trailingIcon,
-  href,
-  external = false,
+  className,
   disabled = false,
-  type = "button",
-  class: className,
   children,
   ...rest
 }: ButtonProps) {
   const rootClass = cn(button({ variant }), className);
+  const isLink = typeof rest.href === "string";
 
-  const content = [
-    icon ? (
-      <span class="inline-flex" aria-hidden="true">
-        {icon}
-      </span>
-    ) : null,
-    <span>{children}</span>,
-    variant === "primary" && trailingIcon ? (
-      <span class="w-px h-3.5 bg-tint-divider" aria-hidden="true" />
-    ) : null,
-    trailingIcon ? (
-      <span class="inline-flex" aria-hidden="true">
-        {trailingIcon}
-      </span>
-    ) : null,
-  ];
+  const content = (
+    <>
+      {icon ? (
+        <span className="inline-flex" aria-hidden="true">
+          {icon}
+        </span>
+      ) : null}
+      <span>{children}</span>
+      {variant === "primary" && trailingIcon ? (
+        <span className="w-px h-3.5 bg-tint-divider" aria-hidden="true" />
+      ) : null}
+      {trailingIcon ? (
+        <span className="inline-flex" aria-hidden="true">
+          {trailingIcon}
+        </span>
+      ) : null}
+    </>
+  );
 
-  if (href) {
+  if (isLink) {
+    const {
+      href,
+      external = false,
+      ...anchorRest
+    } = rest as {
+      href: string;
+      external?: boolean;
+    } & AnchorHTMLAttributes<HTMLAnchorElement>;
     return (
       <a
         href={href}
-        class={rootClass}
+        className={rootClass}
         target={external ? "_blank" : undefined}
         rel={external ? "noreferrer" : undefined}
         aria-disabled={disabled ? "true" : undefined}
-        {...rest}
+        {...anchorRest}
       >
         {content}
       </a>
     );
   }
 
+  const { type = "button", ...buttonRest } = rest as {
+    type?: "button" | "submit" | "reset";
+  } & ButtonHTMLAttributes<HTMLButtonElement>;
   return (
-    <button type={type} class={rootClass} disabled={disabled || variant === "disabled"} {...rest}>
+    <button
+      type={type}
+      className={rootClass}
+      disabled={disabled || variant === "disabled"}
+      {...buttonRest}
+    >
       {content}
     </button>
   );

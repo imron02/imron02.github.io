@@ -1,5 +1,5 @@
 import { cva } from "class-variance-authority";
-import type { ButtonHTMLAttributes, ComponentChildren } from "preact";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 const iconButton = cva(
@@ -15,7 +15,7 @@ const iconButton = cva(
 
 export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   label: string;
-  icon: ComponentChildren;
+  icon: ReactNode;
   tone?: "default" | "primary" | "danger";
   size?: "sm" | "md";
 }
@@ -26,13 +26,13 @@ export default function IconButton({
   tone = "default",
   size = "md",
   type = "button",
-  class: className,
+  className,
   ...rest
 }: IconButtonProps) {
   return (
     <button
       type={type}
-      class={cn(iconButton({ size, tone }), className)}
+      className={cn(iconButton({ size, tone }), className)}
       aria-label={label}
       title={label}
       {...rest}

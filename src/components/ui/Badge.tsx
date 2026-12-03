@@ -1,5 +1,5 @@
 import { cva } from "class-variance-authority";
-import type { ComponentChildren } from "preact";
+import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 const badge = cva(
@@ -20,12 +20,14 @@ const badge = cva(
   },
 );
 
+export type BadgeTone = "gold" | "primary" | "secondary" | "muted" | "success" | "danger" | "info";
+
 export interface BadgeProps {
-  tone?: "gold" | "primary" | "secondary" | "muted" | "success" | "danger" | "info";
-  class?: string;
-  children?: ComponentChildren;
+  tone?: BadgeTone;
+  className?: string;
+  children?: ReactNode;
 }
 
-export default function Badge({ tone = "muted", class: className, children }: BadgeProps) {
-  return <span class={cn(badge({ tone }), className)}>{children}</span>;
+export default function Badge({ tone = "muted", className, children }: BadgeProps) {
+  return <span className={cn(badge({ tone }), className)}>{children}</span>;
 }
