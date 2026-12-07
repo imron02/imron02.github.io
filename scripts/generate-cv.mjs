@@ -16,11 +16,25 @@ import { CV_PATH } from "../src/lib/cv.ts";
 const execFileAsync = promisify(execFile);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outputPath = path.join(root, "public", CV_PATH);
-const fontPath = path.join(
+const displayFontPath = path.join(
   root,
-  "node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+  "node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2",
 );
-const fontUrl = pathToFileURL(fontPath).href;
+const sansFontPath = path.join(
+  root,
+  "node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
+);
+const monoFontPath = path.join(
+  root,
+  "node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2",
+);
+const displayFontUrl = pathToFileURL(displayFontPath).href;
+const sansFontUrl = pathToFileURL(sansFontPath).href;
+const monoFontUrl = pathToFileURL(monoFontPath).href;
+
+/** Curated CV selection. Content still comes from `src/data/projects.ts`. */
+const CV_PROJECT_IDS = ["q001", "q002", "q003", "q019"];
+const EXPECTED_PAGES = 2;
 
 const chromeCandidates = [
   process.env.CHROME_PATH,
@@ -49,44 +63,188 @@ function humanizeDate(value) {
   return value.toLowerCase().replace(/\b[a-z]/g, (character) => character.toUpperCase());
 }
 
-function renderExperience() {
-  return experience
+function dateRange(item) {
+  return `${humanizeDate(item.start)} – ${humanizeDate(item.end)}`;
+}
+
+function initials(name) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+}
+
+function titleCase(value) {
+  const acronyms = new Map([
+    ["ai", "AI"],
+    ["api", "API"],
+    ["ui", "UI"],
+    ["ux", "UX"],
+  ]);
+
+  return value
+    .toLowerCase()
+    .split(/\s+/)
+    .map((word) => acronyms.get(word) ?? `${word.charAt(0).toUpperCase()}${word.slice(1)}`)
+    .join(" ");
+}
+
+function roleTitle(item) {
+  return item.role.replace(/\s*·\s*(Part-time|Freelance)$/i, "");
+}
+
+function roleMeta(item) {
+  if (item.active) return "Current · Full-time";
+  if (/part-time/i.test(item.role)) return "Part-time";
+  if (/freelance/i.test(item.role)) return "Freelance";
+  if (item.parallel) return "Contract";
+  return "Full-time";
+}
+
+const CONTACT_ICONS = {
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>',
+  github:
+    '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path>',
+  linkedin:
+    '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"></path><rect width="4" height="12" x="2" y="9"></rect><circle cx="4" cy="4" r="2"></circle>',
+  globe:
+    '<circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path>',
+};
+
+function contactIcon(name) {
+  const pathData = CONTACT_ICONS[name] ?? CONTACT_ICONS.globe;
+  return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${pathData}</svg>`;
+}
+
+function renderContacts() {
+  const items = [
+    { icon: "mail", value: profile.email, href: `mailto:${profile.email}` },
+    { icon: "globe", value: displayUrl(profile.website), href: profile.website },
+    ...profile.socials
+      .filter((social) => social.label !== "Email")
+      .map((social) => ({
+        icon: social.label.toLowerCase(),
+        value: displayUrl(social.href),
+        href: social.href,
+      })),
+  ];
+
+  return items
     .map((item) => {
-      const achievements = item.achievements?.length
-        ? `<ul>${item.achievements.map((entry) => `<li>${escapeHtml(entry)}</li>`).join("")}</ul>`
-        : "";
-      return `<article class="entry">
-        <div class="entry-head">
-          <div>
-            <h3 class="entry-title">${escapeHtml(item.role)}</h3>
-            <p class="company">${escapeHtml(item.company)}</p>
-          </div>
-          <p class="dates">${escapeHtml(humanizeDate(item.start))} – ${escapeHtml(humanizeDate(item.end))}</p>
+      const content = `${contactIcon(item.icon)}<span>${escapeHtml(item.value)}</span>`;
+      return item.href
+        ? `<a class="contact-item" href="${escapeHtml(item.href)}">${content}</a>`
+        : `<span class="contact-item">${content}</span>`;
+    })
+    .join("");
+}
+
+function renderStats() {
+  const years = profile.yearsOfExperience.replace(/\s*years?/i, "").trim();
+  const stats = [
+    { value: `${years} Years`, label: "Production Engineering" },
+    { value: `${projects.length} Shipped`, label: "Web & Mobile Products" },
+    {
+      value: profile.preferredStack.replace(/\s*\/\s*/g, " · "),
+      label: "Design Systems & UI Craft",
+    },
+  ];
+
+  return stats
+    .map(
+      (stat) => `<div class="metric">
+        <p class="metric-value">${escapeHtml(stat.value)}</p>
+        <p class="metric-label">${escapeHtml(stat.label)}</p>
+      </div>`,
+    )
+    .join("");
+}
+
+function sectionHead(title, note, id) {
+  return `<div class="section-head">
+    <h2${id ? ` id="${escapeHtml(id)}"` : ""}>${escapeHtml(title)}</h2>
+    <span>${escapeHtml(note)}</span>
+  </div>`;
+}
+
+function renderExperiencePageOne() {
+  return experience
+    .slice(0, 4)
+    .map((item, index) => {
+      const achievements =
+        index === 0 && item.achievements?.length
+          ? `<ul class="achievements">${item.achievements
+              .slice(0, 4)
+              .map((entry) => `<li>${escapeHtml(entry)}</li>`)
+              .join("")}</ul>`
+          : "";
+
+      return `<article class="role">
+        <div class="role-date">
+          <span class="role-dates">${escapeHtml(dateRange(item))}</span>
+          <span class="${item.active ? "role-current" : ""}">${escapeHtml(roleMeta(item))}</span>
         </div>
-        <p class="stack">${item.technologies.map(escapeHtml).join(" · ")}</p>
-        ${item.summary ? `<p>${escapeHtml(item.summary)}</p>` : ""}
-        ${achievements}
+        <div class="role-body">
+          <h3 class="role-title">${escapeHtml(roleTitle(item))}<span class="role-company"> — ${escapeHtml(item.company)}</span></h3>
+          ${item.summary ? `<p class="role-summary">${escapeHtml(item.summary)}</p>` : ""}
+          ${achievements}
+          <div class="tech-chips">${item.technologies
+            .map((technology) => `<span class="tech-chip">${escapeHtml(technology)}</span>`)
+            .join("")}</div>
+        </div>
       </article>`;
     })
     .join("");
 }
 
-function renderProjects() {
-  const projectsById = new Map(projects.map((project) => [project.id, project]));
-  const experienceProjectIds = [
-    ...new Set(experience.map((item) => item.projectId).filter(Boolean)),
-  ];
-  const selectedProjects = experienceProjectIds.map((id) => projectsById.get(id)).filter(Boolean);
-
-  return selectedProjects
+function renderEarlierExperience() {
+  return experience
+    .slice(4)
     .map(
-      (project) => `<article class="project">
-        <h3>${escapeHtml(project.title)}</h3>
-        <p class="project-meta">${escapeHtml(project.sector)}</p>
-        <p>${escapeHtml(project.summary ?? project.description)}</p>
-        <p class="stack">${project.technologies.map(escapeHtml).join(" · ")}</p>
-      </article>`,
+      (item) => `<div class="earlier-row">
+        <span class="earlier-date">${escapeHtml(dateRange(item))}</span>
+        <div class="earlier-role">
+          <strong>${escapeHtml(roleTitle(item))}</strong>
+          <span> — ${escapeHtml(item.company)}</span>
+        </div>
+        <span class="earlier-stack">${item.technologies.map(escapeHtml).join(" · ")}</span>
+      </div>`,
     )
+    .join("");
+}
+
+function getCvProjects() {
+  return CV_PROJECT_IDS.map((id) => {
+    const project = projects.find((entry) => entry.id === id);
+    if (!project) {
+      throw new Error(`Unknown CV project id: ${id}. Check CV_PROJECT_IDS.`);
+    }
+    return project;
+  });
+}
+
+function renderProjects() {
+  return getCvProjects()
+    .map((project) => {
+      const link = project.demoUrl
+        ? `<a class="project-link" href="${escapeHtml(project.demoUrl)}">${escapeHtml(displayUrl(project.demoUrl))}</a>`
+        : `<span class="project-state">Ongoing</span>`;
+
+      return `<article class="project-card">
+        <div class="project-head">
+          <h3>${escapeHtml(project.title)}</h3>
+          ${link}
+        </div>
+        <p class="project-sector">${escapeHtml(project.sector)}</p>
+        <p class="project-copy">${escapeHtml(project.summary ?? project.description)}</p>
+        <div class="tech-chips">${project.technologies
+          .map((technology) => `<span class="tech-chip">${escapeHtml(technology)}</span>`)
+          .join("")}</div>
+      </article>`;
+    })
     .join("");
 }
 
@@ -94,47 +252,50 @@ function renderSkills() {
   return skillCategories
     .map(
       (category) => `<div class="skill-row">
-        <p class="skill-label">${escapeHtml(category.tabLabel.toLowerCase())}</p>
-        <p class="skill-list">${category.artifacts.map((artifact) => escapeHtml(artifact.name)).join(" · ")}</p>
+        <h3>${escapeHtml(category.id === "exploration" ? "AI Exploration" : titleCase(category.title))}</h3>
+        <p>${category.artifacts.map((artifact) => escapeHtml(artifact.name)).join(", ")}</p>
       </div>`,
     )
     .join("");
 }
 
-function renderContacts() {
-  const socials = profile.socials
-    .filter((social) => social.label !== "Email")
-    .map(
-      (social) => `<a href="${escapeHtml(social.href)}">${escapeHtml(displayUrl(social.href))}</a>`,
-    )
-    .join("");
-
-  return `<a href="mailto:${escapeHtml(profile.email)}">${escapeHtml(profile.email)}</a>
-    <span>${escapeHtml(profile.locationShort)} · ${escapeHtml(profile.utcOffsetLabel)}</span>
-    ${socials}`;
-}
-
 const CV_STYLES = `
 @font-face {
-  font-family: "CV Sans";
-  src: url("${fontUrl}") format("woff2");
+  font-family: "CV Display";
+  src: url("${displayFontUrl}") format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: block;
 }
 
-@page {
-  size: A4;
-  margin: 13mm 14mm 12mm;
+@font-face {
+  font-family: "CV Sans";
+  src: url("${sansFontUrl}") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "CV Mono";
+  src: url("${monoFontUrl}") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
 }
 
 :root {
-  --ink: #121522;
-  --muted: #5a6072;
-  --line: #d9dce6;
-  --accent: #b0175a;
-  --accent-soft: #fce8f0;
-  --paper: #ffffff;
+  --paper: #faf8ff;
+  --surface: #ffffff;
+  --surface-low: #f2f3ff;
+  --ink: #131b2e;
+  --ink-soft: #434655;
+  --muted: #747686;
+  --line: #c4c5d7;
+  --blue: #1d4ed8;
+  --blue-soft: #cad3ff;
+  --teal: #006a63;
+  --teal-soft: #99efe5;
 }
 
 * {
@@ -148,11 +309,12 @@ html {
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: #e9ecf7;
   color: var(--ink);
-  font-family: "CV Sans", "Helvetica Neue", Arial, sans-serif;
-  font-size: 9.4pt;
-  line-height: 1.42;
+  font-family: "CV Sans", sans-serif;
+  font-size: 9.6pt;
+  line-height: 1.48;
+  text-rendering: optimizeLegibility;
 }
 
 a {
@@ -160,219 +322,516 @@ a {
   text-decoration: none;
 }
 
-.header {
+main {
   display: flex;
-  justify-content: space-between;
-  gap: 20mm;
-  border-bottom: 2px solid var(--ink);
-  padding-bottom: 5mm;
-}
-
-.name {
-  margin: 0;
-  font-size: 25pt;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.02em;
-}
-
-.role {
-  margin: 2mm 0 0;
-  color: var(--accent);
-  font-size: 9pt;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.contact {
-  display: grid;
-  align-content: start;
-  gap: 1mm;
-  min-width: 58mm;
-  color: var(--muted);
-  font-size: 8.4pt;
-  text-align: right;
-}
-
-.contact a {
-  color: var(--ink);
-}
-
-.summary {
-  margin: 5mm 0 0;
-  font-size: 10pt;
-  line-height: 1.5;
-}
-
-.meta {
-  margin: 2.5mm 0 0;
-  color: var(--muted);
-  font-size: 8.3pt;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.section {
-  margin-top: 6mm;
-}
-
-.section-title {
-  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 3mm;
-  margin: 0 0 3mm;
-  color: var(--accent);
-  font-size: 9pt;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  gap: 8mm;
+  padding: 8mm 0;
 }
 
-.section-title::after {
-  flex: 1;
-  height: 1px;
-  background: var(--line);
-  content: "";
-}
-
-.entry {
-  break-inside: avoid;
-  margin-bottom: 3.2mm;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 3.2mm;
-}
-
-.entry:last-child {
-  margin-bottom: 0;
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-.entry-head {
+.sheet {
   display: flex;
-  align-items: baseline;
+  flex-direction: column;
+  gap: 6mm;
+  width: 210mm;
+  height: 297mm;
+  padding: 14mm 15mm;
+  background: var(--paper);
+  break-after: page;
+  page-break-after: always;
+}
+
+.sheet:last-child {
+  break-after: auto;
+  page-break-after: auto;
+}
+
+/* Masthead */
+.masthead {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 3.5mm;
+}
+
+.masthead-top {
+  display: flex;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8mm;
 }
 
-.entry-title {
-  margin: 0;
-  font-size: 10.6pt;
-  font-weight: 700;
+.identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 4mm;
 }
 
-.company {
-  margin: 0.6mm 0 0;
-  color: var(--accent);
-  font-size: 9pt;
+.monogram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 12mm;
+  height: 12mm;
+  border-radius: 1mm;
+  background: var(--blue);
+  color: #ffffff;
+  font-family: "CV Display", sans-serif;
+  font-size: 12pt;
   font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
-.dates {
+.identity-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2mm;
+}
+
+.name {
   margin: 0;
+  font-family: "CV Display", sans-serif;
+  font-size: 26pt;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.role-line {
+  margin: 0;
+  color: var(--blue);
+  font-family: "CV Display", sans-serif;
+  font-size: 12pt;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.tagline {
+  max-width: 120mm;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 9.4pt;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.masthead-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.8mm;
+  padding-top: 1mm;
   color: var(--muted);
-  font-size: 8.2pt;
-  font-variant-numeric: tabular-nums;
+  font-family: "CV Mono", monospace;
+  font-size: 7.2pt;
   letter-spacing: 0.05em;
+  text-align: right;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
-.stack {
-  margin: 1.8mm 0 0;
-  color: var(--muted);
-  font-size: 8.1pt;
+.contact-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2mm 4mm;
+  margin-top: 3.5mm;
+  border-top: 1px solid var(--line);
+  padding-top: 2.5mm;
 }
 
-.entry p {
-  margin: 1.8mm 0 0;
+.contact-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5mm;
+  color: var(--ink-soft);
+  font-family: "CV Mono", monospace;
+  font-size: 6.8pt;
+  line-height: 1.2;
 }
 
-.entry ul {
-  margin: 1.4mm 0 0;
-  padding-left: 4.2mm;
+.contact-item svg {
+  width: 3.2mm;
+  height: 3.2mm;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: var(--blue);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
 }
 
-.entry li {
-  margin: 0.7mm 0;
-}
-
-.projects {
+/* Metrics */
+.metrics {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3mm 7mm;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3mm;
 }
 
-.project {
-  break-inside: avoid;
-  border-left: 2px solid var(--accent-soft);
-  padding-left: 3mm;
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8mm;
+  border: 1px solid var(--line);
+  border-radius: 1mm;
+  padding: 3mm;
+  background: var(--surface-low);
 }
 
-.project h3 {
+.metric-value {
   margin: 0;
-  font-size: 9.8pt;
-  letter-spacing: 0.04em;
+  color: var(--ink);
+  font-family: "CV Display", sans-serif;
+  font-size: 15pt;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.metric:nth-child(3) .metric-value {
+  color: var(--blue);
+}
+
+.metric-label {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: "CV Mono", monospace;
+  font-size: 6.4pt;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
   text-transform: uppercase;
 }
 
-.project-meta {
-  margin: 0.8mm 0 0;
-  color: var(--accent);
-  font-size: 8pt;
-  letter-spacing: 0.06em;
+/* Sections */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5mm;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1.5mm;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-family: "CV Display", sans-serif;
+  font-size: 10.5pt;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
   text-transform: uppercase;
 }
 
-.project p {
-  margin: 1.2mm 0 0;
+.section-head span {
+  color: var(--muted);
+  font-family: "CV Mono", monospace;
+  font-size: 6.8pt;
+  letter-spacing: 0.05em;
+  text-align: right;
+  text-transform: uppercase;
 }
 
-.skills {
+.lede {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 9.9pt;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* Experience */
+.role {
   display: grid;
-  gap: 1.8mm;
+  grid-template-columns: 37mm minmax(0, 1fr);
+  gap: 8mm;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 4mm;
+  break-inside: avoid;
+}
+
+.role:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.role-date {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8mm;
+  color: var(--muted);
+  font-family: "CV Mono", monospace;
+  font-size: 6.8pt;
+  letter-spacing: 0.05em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.role-dates {
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.role-current {
+  color: var(--teal);
+}
+
+.role-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2.4mm;
+}
+
+.role-title {
+  margin: 0;
+  font-family: "CV Display", sans-serif;
+  font-size: 10.3pt;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.role-company {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.role-summary {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 9.1pt;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.achievements {
+  display: flex;
+  flex-direction: column;
+  gap: 1mm;
+  margin: 0;
+  padding-left: 4mm;
+  color: var(--ink);
+  font-size: 8.9pt;
+  line-height: 1.45;
+}
+
+.achievements li::marker {
+  color: var(--blue);
+}
+
+.tech-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2mm;
+  margin-top: 0.5mm;
+}
+
+.tech-chip {
+  border: 1px solid var(--line);
+  border-radius: 0.8mm;
+  padding: 0.6mm 1.8mm;
+  background: var(--surface-low);
+  color: var(--ink-soft);
+  font-family: "CV Mono", monospace;
+  font-size: 6.5pt;
+  line-height: 1.2;
+}
+
+/* Earlier experience */
+.earlier-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+}
+
+.earlier-row {
+  display: grid;
+  grid-template-columns: 37mm minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 5mm;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 3mm;
+}
+
+.earlier-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.earlier-date {
+  color: var(--blue);
+  font-family: "CV Mono", monospace;
+  font-size: 6.8pt;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.earlier-role {
+  font-family: "CV Display", sans-serif;
+  font-size: 8.8pt;
+  line-height: 1.3;
+}
+
+.earlier-role strong {
+  font-weight: 600;
+}
+
+.earlier-role span {
+  color: var(--ink-soft);
+  font-family: "CV Sans", sans-serif;
+}
+
+.earlier-stack {
+  color: var(--muted);
+  font-family: "CV Mono", monospace;
+  font-size: 6.8pt;
+  line-height: 1.35;
+  text-align: right;
+}
+
+/* Projects */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4mm;
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2.2mm;
+  min-height: 55mm;
+  border: 1px solid var(--line);
+  border-radius: 1mm;
+  padding: 4mm;
+  background: var(--surface);
+  break-inside: avoid;
+}
+
+.project-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3mm;
+}
+
+.project-head h3 {
+  margin: 0;
+  font-family: "CV Display", sans-serif;
+  font-size: 10.4pt;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.project-link,
+.project-state {
+  flex: 0 0 auto;
+  color: var(--blue);
+  font-family: "CV Mono", monospace;
+  font-size: 6.4pt;
+  line-height: 1.2;
+}
+
+.project-state {
+  color: var(--teal);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.project-sector {
+  margin: 0;
+  color: var(--teal);
+  font-family: "CV Mono", monospace;
+  font-size: 6.4pt;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+.project-copy {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 8.7pt;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.project-card .tech-chips {
+  margin-top: auto;
+}
+
+/* Skills */
+.skill-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6.5mm 9mm;
 }
 
 .skill-row {
-  display: grid;
-  grid-template-columns: 30mm 1fr;
-  gap: 3mm;
-  break-inside: avoid;
-}
-
-.skill-label {
-  margin: 0;
-  color: var(--accent);
-  font-size: 8.4pt;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.skill-list {
-  margin: 0;
-  font-size: 8.8pt;
-}
-
-.footer {
   display: flex;
+  flex-direction: column;
+  gap: 0.8mm;
+}
+
+.skill-row h3 {
+  margin: 0;
+  font-family: "CV Display", sans-serif;
+  font-size: 9pt;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.skill-row p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 8.2pt;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* Footer */
+.page-footer {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
-  margin-top: 6mm;
+  gap: 5mm;
+  margin-top: auto;
   border-top: 1px solid var(--line);
-  padding-top: 2.5mm;
+  padding-top: 2mm;
   color: var(--muted);
-  font-size: 7.6pt;
+  font-family: "CV Mono", monospace;
+  font-size: 6.8pt;
+  letter-spacing: 0.04em;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  body {
+    background: #ffffff;
+  }
+
+  main {
+    display: block;
+    padding: 0;
+  }
+
+  .sheet {
+    margin: 0;
+    border: 0;
+  }
 }
 `;
 
 function buildHtml() {
-  const generated = new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(new Date());
-
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -385,40 +844,65 @@ function buildHtml() {
     </style>
   </head>
   <body>
-    <header class="header">
-      <div>
-        <h1 class="name">${escapeHtml(profile.name)}</h1>
-        <p class="role">${escapeHtml(profile.title)}</p>
-      </div>
-      <div class="contact">${renderContacts()}</div>
-    </header>
+    <main>
+      <article class="sheet">
+        <header class="masthead">
+          <div class="masthead-top">
+            <div class="identity">
+              <div class="monogram" aria-hidden="true">${escapeHtml(initials(profile.name))}</div>
+              <div class="identity-copy">
+                <h1 class="name">${escapeHtml(profile.name)}</h1>
+                <p class="role-line">${escapeHtml(profile.title)}</p>
+                <p class="tagline">${escapeHtml(profile.tagline)}</p>
+              </div>
+            </div>
+            <div class="masthead-meta">
+              <span>${escapeHtml(profile.locationShort)} · ${escapeHtml(profile.utcOffsetLabel)}</span>
+            </div>
+          </div>
+          <nav class="contact-strip" aria-label="Contact links">${renderContacts()}</nav>
+        </header>
 
-    <p class="summary">
-      ${escapeHtml(profile.aboutIntro)} ${escapeHtml(profile.tagline)}
-    </p>
-    <p class="meta">
-      ${escapeHtml(profile.yearsOfExperience)} experience · ${escapeHtml(profile.currentFocus)} · ${escapeHtml(profile.workMode)} · ${escapeHtml(profile.availability)}
-    </p>
+        <section class="metrics" aria-label="Career highlights">${renderStats()}</section>
 
-    <section class="section">
-      <h2 class="section-title">Experience</h2>
-      ${renderExperience()}
-    </section>
+        <section class="section" aria-labelledby="profile-heading">
+          ${sectionHead("Profile", `${profile.currentFocus} · ${profile.alignment}`, "profile-heading")}
+          <p class="lede">${escapeHtml(profile.aboutIntro)} ${escapeHtml(profile.bio)}</p>
+        </section>
 
-    <section class="section">
-      <h2 class="section-title">Selected Projects</h2>
-      <div class="projects">${renderProjects()}</div>
-    </section>
+        <section class="section" aria-labelledby="experience-heading">
+          ${sectionHead("Work Experience", "Recent First", "experience-heading")}
+          <div class="role-list">${renderExperiencePageOne()}</div>
+        </section>
 
-    <section class="section">
-      <h2 class="section-title">Skills</h2>
-      <div class="skills">${renderSkills()}</div>
-    </section>
+        <footer class="page-footer">
+          <span>${escapeHtml(profile.name)} · ${escapeHtml(profile.title)}</span>
+          <span>Page 1 of 2</span>
+        </footer>
+      </article>
 
-    <footer class="footer">
-      <span>${escapeHtml(profile.name)} · ${escapeHtml(profile.title)}</span>
-      <span>Generated from imron02.github.io · ${escapeHtml(generated)}</span>
-    </footer>
+      <article class="sheet">
+        <section class="section" aria-labelledby="earlier-heading">
+          ${sectionHead("Earlier Experience", "2013 – 2018", "earlier-heading")}
+          <div class="earlier-list">${renderEarlierExperience()}</div>
+        </section>
+
+        <section class="section" aria-labelledby="projects-heading">
+          ${sectionHead("Selected Projects", "Production & R&D", "projects-heading")}
+          <div class="project-grid">${renderProjects()}</div>
+        </section>
+
+        <section class="section" aria-labelledby="skills-heading">
+          ${sectionHead("Technical Skills", "Production Stack", "skills-heading")}
+          <div class="skill-grid">${renderSkills()}</div>
+        </section>
+
+        <footer class="page-footer">
+          <span>${escapeHtml(profile.name)} · ${escapeHtml(displayUrl(profile.socials[0].href))}</span>
+          <span>Page 2 of 2</span>
+        </footer>
+      </article>
+    </main>
   </body>
 </html>`;
 }
@@ -432,8 +916,10 @@ function findChrome() {
 }
 
 async function main() {
-  if (!existsSync(fontPath)) {
-    throw new Error(`Missing font file: ${fontPath}. Run pnpm install first.`);
+  for (const requiredFont of [displayFontPath, sansFontPath, monoFontPath]) {
+    if (!existsSync(requiredFont)) {
+      throw new Error(`Missing font file: ${requiredFont}. Run pnpm install first.`);
+    }
   }
 
   const chrome = findChrome();
@@ -469,8 +955,8 @@ async function main() {
     }
 
     const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) ?? []).length;
-    if (pages < 1) {
-      throw new Error("Generated PDF has no pages.");
+    if (pages !== EXPECTED_PAGES) {
+      throw new Error(`Expected ${EXPECTED_PAGES} pages, got ${pages}. Check sheet overflow.`);
     }
 
     await mkdir(path.dirname(outputPath), { recursive: true });

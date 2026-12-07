@@ -9,7 +9,7 @@ import ProjectRow from "./ProjectRow";
 type ActiveFilter = Filter | "all";
 
 /**
- * Work section: 18 projects, working filter with GSAP Flip reflow, sticky
+ * Work section: 19 projects, working filter with GSAP Flip reflow, sticky
  * dossier on desktop. The list stays visible when filters remount rows.
  */
 export default function WorkSection() {
@@ -54,7 +54,7 @@ export default function WorkSection() {
         Selected <span className="text-primary">work</span>
       </h2>
       <p data-reveal className="mt-3 max-w-[52ch] text-[14px] leading-relaxed text-text-secondary">
-        Eighteen quests in the archive. Filter by discipline — every row keeps its deep link.
+        Nineteen quests in the archive. Filter by discipline — every row keeps its deep link.
       </p>
 
       <div data-reveal className="mt-6">

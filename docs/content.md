@@ -87,12 +87,12 @@ interface Project {
 
 - `id` must be unique; project rows and deep links resolve by id.
 - `featured: true` includes a project in the Home featured rail.
-- Eighteen entries (`q001`–`q018`) use `images/quest-NN.webp` thumbnails. Work section filters derive from `filters` and keep project deep links stable.
+- Nineteen entries (`q001`–`q019`) use `images/quest-NN.webp` thumbnails; `q019` (StoresHub) reuses `images/quest-03.webp`. Work section filters derive from `filters` and keep project deep links stable.
 - `status`, `difficulty`, `technologies`, `summary`, and `contributions` supply the Work rows and project summary. `detailPlatform()` returns `platform`, else `Android · iOS` for mobile projects, else `Web`.
 
 ### Project thumbnail art direction
 
-All 18 thumbnails were generated locally with Z-Image Turbo through `mflux`; no stock or remote image is used. The shared look is a wide cinematic 3D product illustration on a near-black field, lit with magenta, cyan, and violet neon rim light, with holographic UI panels, a faint grid/scanline texture, and a clean centred composition. Each prompt uses the same style suffix after a card-specific subject.
+All 18 thumbnails were generated locally with Z-Image Turbo through `mflux`; no stock or remote image is used. `q019` reuses `quest-03` rather than adding new art. The shared look is a wide cinematic 3D product illustration on a near-black field, lit with magenta, cyan, and violet neon rim light, with holographic UI panels, a faint grid/scanline texture, and a clean centred composition. Each prompt uses the same style suffix after a card-specific subject.
 
 Subject mapping:
 

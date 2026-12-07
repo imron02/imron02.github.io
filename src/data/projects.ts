@@ -111,14 +111,14 @@ export const projects: Project[] = [
   {
     id: "q002",
     title: "COROM",
-    category: "Web Application",
-    sector: "WEB / MUSIC TECH",
+    category: "Mobile",
+    sector: "MOBILE / MUSIC TECH / JAPAN",
     description:
       "Platform for independent artists: community, learning programs, and live-music experiences in one place.",
     thumbnail: "images/quest-02.webp",
     technologies: ["React Native", "TypeScript", "Firebase"],
     techIcons: ["orbit", "atom", "file-code", "wind"],
-    filters: ["web"],
+    filters: ["mobile"],
     status: "completed",
     difficulty: "advanced",
     demoUrl: "https://corom.me/",
@@ -128,7 +128,7 @@ export const projects: Project[] = [
     id: "q003",
     title: "MYINOUT PORTAL",
     category: "Web Application",
-    sector: "WEB / FINTECH / AI",
+    sector: "WEB / PORTAL",
     description:
       "AI-powered collaborative financial platform uniting personal, family, and business finances in one portal.",
     thumbnail: "images/quest-03.webp",
@@ -356,5 +356,24 @@ export const projects: Project[] = [
     difficulty: "normal",
     demoUrl: "https://example.com/quests/q018",
     featured: true,
+  },
+  {
+    id: "q019",
+    title: "STORESHUB",
+    category: "Web Application",
+    sector: "WEB / COMMERCE / TEMPLATES",
+    description:
+      "Template-based commerce platform for launching an online store — pick a storefront template, customize it, and start selling.",
+    thumbnail: "images/quest-03.webp",
+    technologies: ["TypeScript", "React", "Next.js", "Node.js"],
+    techIcons: ["store", "shopping-cart", "layers", "sparkles"],
+    filters: ["web", "fullstack"],
+    status: "ongoing",
+    difficulty: "advanced",
+    featured: true,
+    subtitle: "TEMPLATE COMMERCE PLATFORM",
+    summary:
+      "A web commerce platform where users choose from ready-made storefront templates and launch their own shop. AI-assisted store setup and content generation are planned next.",
+    platform: "Web",
   },
 ];

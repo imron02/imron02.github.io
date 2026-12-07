@@ -18,6 +18,7 @@ export interface Profile {
   timeZone: string;
   utcOffsetLabel: string;
   email: string;
+  website: string;
   yearsOfExperience: string;
   specializationLabel: string;
   country: string;
@@ -53,6 +54,7 @@ export const profile: Profile = {
   timeZone: "Asia/Jakarta",
   utcOffsetLabel: "GMT +7",
   email,
+  website: "https://imron02.github.io",
   yearsOfExperience: "10+ years",
   specializationLabel: "Frontend Development",
   country: "Indonesia",
