@@ -58,12 +58,12 @@ Every color comes from an `@theme` token or `color-mix()`. No image. The backdro
 
 Site art remains existing WebP files in `public/images/`. Neon treatment comes from CSS, not added assets.
 
-| Art                               | Treatment                                                                                                                                     |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `workspace.webp`                  | Hero frame: `saturate(0.75) contrast(1.15)`, magenta/cyan blend overlay, bottom fade, scanlines, `data-tilt="panel"` + `data-parallax="0.05"` |
-| `quest-01…18.webp`                | Project thumbnails: dimmed at rest, scale + full opacity on hover, gradient fade into card body                                               |
-| `avatar.webp` / `character*.webp` | Existing content art; CSS-only treatment                                                                                                      |
-| Page backgrounds                  | None. `Backdrop` fills viewport; content panels use `bg-surface*`                                                                             |
+| Art                | Treatment                                                                                                                                     |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `workspace.webp`   | Hero frame: `saturate(0.75) contrast(1.15)`, magenta/cyan blend overlay, bottom fade, scanlines, `data-tilt="panel"` + `data-parallax="0.05"` |
+| `quest-01…18.webp` | Project thumbnails: dimmed at rest, scale + full opacity on hover, gradient fade into card body                                               |
+| `character*.webp`  | Existing content art; CSS-only treatment                                                                                                      |
+| Page backgrounds   | None. `Backdrop` fills viewport; content panels use `bg-surface*`                                                                             |
 
 Rules:
 

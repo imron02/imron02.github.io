@@ -15,7 +15,20 @@
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#05060b" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" as="image" href="%BASE_URL%images/workspace.webp" fetchpriority="high" />
+    <link
+      rel="preload"
+      as="image"
+      href="%BASE_URL%images/workspace-640.webp"
+      fetchpriority="high"
+      media="(max-width: 639px)"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="%BASE_URL%images/workspace.webp"
+      fetchpriority="high"
+      media="(min-width: 640px)"
+    />
     <title>Imron World — Senior Frontend Engineer</title>
     <script>
       (() => {

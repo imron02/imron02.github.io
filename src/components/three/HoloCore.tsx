@@ -23,6 +23,11 @@ export default function HoloCore({ className }: HoloCoreProps) {
     const load = new AbortController();
     let frame = 0;
     let hasRendered = false;
+    let loading = false;
+    let inView = false;
+    let painted =
+      typeof performance.getEntriesByName === "function" &&
+      performance.getEntriesByName("first-contentful-paint").length > 0;
 
     const sync = () => {
       frame = 0;
@@ -79,6 +84,14 @@ export default function HoloCore({ className }: HoloCoreProps) {
       setReady(false);
     };
 
+    // Pull the 3D chunk only once it is in view and the hero has painted.
+    // Reduced-motion visitors keep the static CSS fallback and never download it.
+    const maybeBegin = () => {
+      if (!inView || !painted || loading || load.signal.aborted || motion.matches) return;
+      loading = true;
+      void start();
+    };
+
     const start = async () => {
       try {
         const { createHoloCore } = await import("../../three/HoloCore");
@@ -99,27 +112,59 @@ export default function HoloCore({ className }: HoloCoreProps) {
 
     const loadObserver = new IntersectionObserver((entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
+      inView = true;
       loadObserver.disconnect();
-      void start();
+      maybeBegin();
     });
     loadObserver.observe(container);
+
+    // Wait for the first paint before pulling the 3D chunk. The fallback covers
+    // this gap, and the heavy module never competes with the hero for LCP.
+    let paintObserver: PerformanceObserver | undefined;
+    if (!painted) {
+      paintObserver = new PerformanceObserver((entries) => {
+        if (!entries.getEntries().some((entry) => entry.name === "first-contentful-paint")) return;
+        painted = true;
+        paintObserver?.disconnect();
+        maybeBegin();
+      });
+      try {
+        paintObserver.observe({ type: "paint", buffered: true });
+      } catch {
+        painted = true;
+        paintObserver = undefined;
+        maybeBegin();
+      }
+    }
+    const paintFallback = window.setTimeout(() => {
+      if (painted) return;
+      painted = true;
+      paintObserver?.disconnect();
+      maybeBegin();
+    }, 1500);
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(mount);
     window.addEventListener("scroll", scheduleSync, { passive: true });
     window.addEventListener("resize", resize, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
-    motion.addEventListener("change", scheduleSync);
+    const onMotionChange = () => {
+      scheduleSync();
+      if (!motion.matches) maybeBegin();
+    };
+    motion.addEventListener("change", onMotionChange);
 
     return () => {
       load.abort();
       window.cancelAnimationFrame(frame);
+      window.clearTimeout(paintFallback);
+      paintObserver?.disconnect();
       loadObserver.disconnect();
       resizeObserver.disconnect();
       window.removeEventListener("scroll", scheduleSync);
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVisibility);
-      motion.removeEventListener("change", scheduleSync);
+      motion.removeEventListener("change", onMotionChange);
       globe?.canvas.removeEventListener("webglcontextlost", onContextLost);
       globe?.dispose();
     };

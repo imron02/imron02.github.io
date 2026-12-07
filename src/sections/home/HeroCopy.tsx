@@ -36,10 +36,10 @@ export default function HeroCopy() {
 
       <div className="mt-7 flex flex-wrap items-center gap-3">
         <Button href="#work" data-magnetic="0.2">
-          <span aria-hidden="true">▷</span> Enter the archive
+          <span aria-hidden="true">▷</span> Explore my work
         </Button>
-        <Button href="#about" variant="ghost" data-magnetic="0.18">
-          <span aria-hidden="true">◉</span> Read the log
+        <Button href="#contact" variant="ghost" data-magnetic="0.18">
+          <span aria-hidden="true">◉</span> Get in touch
         </Button>
       </div>
 

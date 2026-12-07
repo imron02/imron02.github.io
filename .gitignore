@@ -1,6 +1,5 @@
 node_modules/
 dist/
-.astro/
 .DS_Store
 .omp/
 design/
@@ -10,7 +9,7 @@ tasks/
 /opencode.jsonc
 /.mcp.json
 /.playwright-mcp/
-/.commandcode/
 /globe-*.png
 /header-[0-9]*.png
 /mobile-header-*.png
+/beyond_the_code_imron_rosdiana.mp4

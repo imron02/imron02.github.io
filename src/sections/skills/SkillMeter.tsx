@@ -1,25 +1,26 @@
 import type { SkillCategory } from "../../data/skills";
 
 /**
- * Category meter: equipped-artifact ratio. Value derives from data; the
+ * Category meter: active-artifact ratio. Value derives from data; the
  * number is already in the DOM, `data-counter` animates it on view.
  */
 export default function SkillMeter({ category }: { category: SkillCategory }) {
-  const equipped = category.artifacts.filter((a) => a.equippedByDefault).length;
+  const active = category.artifacts.filter((a) => a.inActiveUse).length;
   const total = category.artifacts.length;
-  const percent = total === 0 ? 0 : Math.round((equipped / total) * 100);
+  const percent = total === 0 ? 0 : Math.round((active / total) * 100);
 
   return (
     <div
       role="progressbar"
-      aria-label={`${category.title} equipped ratio`}
+      aria-label={`${category.title} active use ratio`}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={percent}
+      aria-valuetext={`${percent}% — ${active} of ${total} tools in active use`}
     >
       <div className="flex items-baseline justify-between gap-2">
-        <span className="font-mono text-[10px] tracking-[0.18em] text-text-muted uppercase">
-          Equipped
+        <span className="font-body text-[11px] font-medium tracking-[0.04em] text-text-secondary">
+          In active use
         </span>
         <span className="font-display text-[20px] leading-none font-black text-text-primary">
           <span data-counter={String(percent)} data-suffix="%">
@@ -34,8 +35,8 @@ export default function SkillMeter({ category }: { category: SkillCategory }) {
           style={{ width: `${percent}%` }}
         />
       </div>
-      <p className="mt-1.5 font-mono text-[9px] tracking-[0.14em] text-text-muted uppercase">
-        {equipped}/{total} artifacts · {category.rank}
+      <p className="mt-1.5 font-mono text-[10px] tracking-[0.08em] text-text-secondary">
+        {active}/{total} tools · {category.rank}
       </p>
     </div>
   );

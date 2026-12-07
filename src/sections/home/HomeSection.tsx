@@ -2,7 +2,6 @@ import { lazy, Suspense } from "react";
 import Marquee from "../../components/cyber/Marquee";
 import HoloCore from "../../components/three/HoloCore";
 import { techInventory } from "../../data/tech";
-import ContactCta from "./ContactCta";
 import FeaturedRail from "./FeaturedRail";
 import HeroCopy from "./HeroCopy";
 import HeroStage from "./HeroStage";
@@ -12,7 +11,7 @@ const CodeRain = lazy(() => import("../../components/cyber/CodeRain"));
 
 /**
  * Home section: boot → scramble eyebrow → glitch H1 → CTAs → HoloCore 3D →
- * workspace frame → tech marquee → stat counters → featured rail → contact CTA.
+ * workspace frame → tech marquee → stat counters → featured rail.
  * One `<h1>` for the page. Hero text paints first; the 3D chunk lazily mounts
  * after paint and never blocks LCP.
  */
@@ -51,7 +50,6 @@ export default function HomeSection() {
 
       <StatsStrip />
       <FeaturedRail />
-      <ContactCta />
     </section>
   );
 }

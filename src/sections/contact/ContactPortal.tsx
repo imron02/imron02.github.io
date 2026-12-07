@@ -31,13 +31,13 @@ export default function ContactPortal() {
         aria-hidden="true"
       />
       <div className="relative">
-        <p className="font-mono text-[10px] tracking-[0.22em] text-neon-secondary uppercase">
+        <p className="font-mono text-[11px] tracking-[0.16em] text-neon-secondary uppercase">
           {contactCopy.closing.kicker}
         </p>
         <p className="mx-auto mt-3 max-w-[30ch] font-display text-[clamp(1.6rem,4vw,2.6rem)] leading-tight font-black tracking-tight text-text-primary uppercase">
           {contactCopy.closing.title}
         </p>
-        <p className="mx-auto mt-3 max-w-[46ch] font-mono text-[12px] leading-relaxed text-text-secondary">
+        <p className="mx-auto mt-3 max-w-[46ch] font-body text-[13px] leading-relaxed text-text-secondary">
           “{contactCopy.closing.quote}”
         </p>
         <div className="mt-6 flex justify-center">

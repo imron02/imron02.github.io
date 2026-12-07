@@ -8,8 +8,12 @@ export interface Profile {
   title: string;
   level: number;
   rank: string;
-  xp: { current: number; goal: number };
-  avatar: string;
+  reel: {
+    title: string;
+    durationLabel: string;
+    src: string;
+    poster: string;
+  };
   locationShort: string;
   timeZone: string;
   utcOffsetLabel: string;
@@ -25,13 +29,8 @@ export interface Profile {
   completion: number;
   tagline: string;
   bio: string;
+  aboutIntro: string;
   availability: string;
-  chapter: {
-    index: number;
-    title: string;
-    objectivesDone: number;
-    objectivesTotal: number;
-  };
   session: { index: number; name: string };
   companion: { name: string; role: string; lines: string[] };
   socials: SocialLink[];
@@ -44,9 +43,13 @@ export const profile: Profile = {
   title: "Senior Frontend Engineer",
   level: 32,
   rank: "A",
-  xp: { current: 8420, goal: 12000 },
-  avatar: "images/avatar.webp",
-  locationShort: "Jakarta, ID",
+  reel: {
+    title: "Beyond the Code",
+    durationLabel: "2:24",
+    src: "videos/beyond-the-code-720.mp4",
+    poster: "images/about-reel-poster.webp",
+  },
+  locationShort: "Tangerang, ID",
   timeZone: "Asia/Jakarta",
   utcOffsetLabel: "GMT +7",
   email,
@@ -59,15 +62,12 @@ export const profile: Profile = {
   workMode: "Remote-first",
   achievements: 12,
   completion: 100,
-  tagline: "Crafting beautiful and engaging digital experiences with modern technologies.",
+  tagline:
+    "I build fast, accessible product interfaces with React, TypeScript, and a design-system mindset.",
   bio: "Passionate about building modern digital experiences through frontend engineering, creative problem-solving, and continuous learning.",
+  aboutIntro:
+    "Frontend engineer focused on product craft, design systems, and interfaces that feel effortless.",
   availability: "Open to work",
-  chapter: {
-    index: 1,
-    title: "The Frontend Wilds",
-    objectivesDone: 3,
-    objectivesTotal: 5,
-  },
   session: { index: 1, name: "HOME" },
   companion: {
     name: "RIN",
@@ -86,11 +86,3 @@ export const profile: Profile = {
     { label: "Email", href: `mailto:${email}` },
   ],
 };
-
-export const xpPercent = Math.round((profile.xp.current / profile.xp.goal) * 100);
-
-export const xpRemaining = profile.xp.goal - profile.xp.current;
-
-export const chapterPercent = Math.round(
-  (profile.chapter.objectivesDone / profile.chapter.objectivesTotal) * 100,
-);

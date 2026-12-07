@@ -1,5 +1,4 @@
 import { asset } from "../../lib/asset";
-import { profile } from "../../data/profile";
 
 /**
  * Right hero column: the neon workspace frame with tilt + parallax. The 3D
@@ -17,21 +16,20 @@ export default function HeroStage() {
             />
             LIVE WORKSPACE
           </span>
-          <span className="rounded-xs border border-primary/30 bg-tint-primary px-2 py-0.5 font-hud text-[9px] font-bold tracking-[0.12em] text-primary uppercase">
-            LV.{profile.level}
-          </span>
         </div>
         <div className="relative overflow-hidden">
           <div data-parallax="0.05" className="relative">
             <img
               src={asset("images/workspace.webp")}
+              srcSet={`${asset("images/workspace-640.webp")} 640w, ${asset("images/workspace.webp")} 1200w`}
+              sizes="(min-width: 1024px) 50vw, 100vw"
               alt="Neon-lit developer workspace"
               width={1200}
               height={805}
               loading="eager"
               fetchPriority="high"
               decoding="async"
-              className="block h-auto w-full object-cover filter-[saturate(0.75)_contrast(1.15)]"
+              className="block h-auto w-full object-cover filter-[saturate(0.75)_contrast(1.15)] max-sm:h-16"
             />
             <span
               className="pointer-events-none absolute inset-0 bg-[linear-gradient(120deg,color-mix(in_srgb,var(--color-neon-primary)_38%,transparent),transparent_45%,color-mix(in_srgb,var(--color-neon-secondary)_32%,transparent))] mix-blend-color"

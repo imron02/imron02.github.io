@@ -16,7 +16,7 @@ export default function ContactSection() {
     >
       <p
         data-reveal="left"
-        className="font-mono text-[10px] tracking-[0.22em] text-neon-secondary uppercase"
+        className="font-mono text-[11px] tracking-[0.18em] text-neon-secondary uppercase"
       >
         {"//"} 06 :: CONTACT
       </p>
@@ -35,7 +35,7 @@ export default function ContactSection() {
       <div className="mt-8">
         <p
           data-reveal
-          className="font-mono text-[10px] tracking-[0.18em] text-neon-secondary uppercase"
+          className="font-mono text-[11px] tracking-[0.14em] text-neon-secondary uppercase"
         >
           {contactCopy.channels.eyebrow}
         </p>
@@ -47,7 +47,7 @@ export default function ContactSection() {
         </h3>
         <p
           data-reveal
-          className="mt-2 max-w-[52ch] text-[13px] leading-relaxed text-text-secondary"
+          className="mt-2 max-w-[52ch] text-[14px] leading-relaxed text-text-secondary"
         >
           {contactCopy.channels.intro} {contactCopy.channels.meta}
         </p>

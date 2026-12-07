@@ -58,15 +58,15 @@ export default function ContactTerminal() {
       data-reveal
       className="overflow-hidden rounded-m border border-border-subtle bg-surface/70"
     >
-      <div className="flex items-center justify-between border-b border-border-subtle px-4 py-2.5">
-        <span className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.16em] text-text-secondary uppercase">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border-subtle px-4 py-2.5">
+        <span className="flex items-center gap-1.5 font-mono text-[11px] tracking-widest text-text-secondary uppercase">
           <span
             className="size-1.5 rounded-full bg-success motion-safe:animate-glow-pulse"
             aria-hidden="true"
           />
           {contactCopy.eyebrow} {contactCopy.index}
         </span>
-        <span className="font-mono text-[10px] tracking-[0.16em] text-neon-secondary uppercase">
+        <span className="font-mono text-[11px] tracking-widest text-neon-secondary uppercase">
           {contactCopy.ticker}
         </span>
       </div>
@@ -78,7 +78,7 @@ export default function ContactTerminal() {
             aria-hidden="true"
           />
         </p>
-        <p className="mt-3 max-w-[52ch] text-[13px] leading-relaxed text-text-secondary">
+        <p className="mt-3 max-w-[52ch] text-[14px] leading-relaxed text-text-secondary">
           {contactCopy.description}
         </p>
       </div>

@@ -5,7 +5,7 @@ import TimelineRail from "./TimelineRail";
 
 /**
  * Experience section: scroll-scrubbed DrawSVG spine, CSS 3D depth rail on
- * desktop, semantic role rows, current-assignment dossier with counters.
+ * desktop, semantic role rows, current-role summary with counters.
  */
 export default function ExperienceSection() {
   return (
@@ -16,7 +16,7 @@ export default function ExperienceSection() {
     >
       <p
         data-reveal="left"
-        className="font-mono text-[10px] tracking-[0.22em] text-neon-secondary uppercase"
+        className="font-mono text-[11px] tracking-[0.18em] text-neon-secondary uppercase"
       >
         {"//"} 05 :: EXPERIENCE
       </p>
@@ -28,7 +28,7 @@ export default function ExperienceSection() {
         Career <span className="text-primary">log</span>
       </h2>
       <p data-reveal className="mt-3 max-w-[52ch] text-[14px] leading-relaxed text-text-secondary">
-        {experience.length} roles on one neon spine. Newest first — the active quest glows.
+        {experience.length} roles on one timeline. Newest first — the current role is highlighted.
       </p>
 
       <div className="mt-8 grid grid-cols-[0.75rem_minmax(0,1fr)] gap-x-2 gap-y-6 lg:grid-cols-[80px_minmax(0,1fr)_300px] lg:gap-6">

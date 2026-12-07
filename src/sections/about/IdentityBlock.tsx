@@ -10,10 +10,10 @@ export default function IdentityBlock() {
   return (
     <div>
       <p
-        data-scramble={`// OPERATOR :: ${profile.name.toUpperCase()}`}
+        data-scramble={`// PROFILE :: ${profile.name.toUpperCase()}`}
         className="font-mono text-[11px] font-semibold tracking-[0.2em] text-neon-secondary uppercase"
       >
-        {`// OPERATOR :: ${profile.name.toUpperCase()}`}
+        {`// PROFILE :: ${profile.name.toUpperCase()}`}
       </p>
       <h3 className="mt-4 font-display text-[clamp(1.6rem,3.6vw,2.4rem)] leading-tight font-black tracking-tight text-text-primary uppercase">
         <GlitchText text={profile.name} as="span" />
@@ -21,12 +21,23 @@ export default function IdentityBlock() {
       <p className="mt-2 font-hud text-[11px] tracking-[0.22em] text-primary uppercase">
         {profile.title} · LV.{profile.level} · {profile.rank}-RANK
       </p>
-      <div className="mt-5 border-l-2 border-primary/60 bg-surface/60 px-4 py-3">
-        <p className="font-mono text-[13px] leading-relaxed text-text-secondary">
+      <div className="relative mt-5 border-l-2 border-primary/60 bg-surface/60">
+        <p
+          data-typewriter-source
+          className="px-4 py-3 font-mono text-[13px] leading-relaxed text-text-secondary"
+        >
           <span className="text-success" aria-hidden="true">
             {"> "}
           </span>
           {profile.bio}
+        </p>
+        <p
+          aria-hidden="true"
+          data-typewriter-layer
+          className="absolute inset-0 px-4 py-3 font-mono text-[13px] leading-relaxed text-text-secondary"
+        >
+          <span className="text-success">{"> "}</span>
+          <span data-typewriter={profile.bio} />
           <span
             className="ml-1 inline-block h-3.5 w-2 translate-y-0.5 bg-primary motion-safe:animate-caret-blink"
             aria-hidden="true"

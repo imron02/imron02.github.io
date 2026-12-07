@@ -86,5 +86,5 @@ chrome-devtools MCP available? Load `.agents/skills/browser-testing-with-devtool
 4. `pnpm build` succeeds.
 5. UI verified in browser at desktop and mobile widths, or explicitly noted as unverified.
 6. Content changes landed in `src/data/*`.
-7. No new dependencies beyond the approved set, no new binary assets, no edits inside `dist/`, `.astro/`, `node_modules/`, `.omp/`.
+7. No new dependencies beyond the approved set, no new binary assets, no edits inside `dist/`, `node_modules/`, `.omp/`.
 8. Convention changed? Matching `docs/` file updated.

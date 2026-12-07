@@ -64,10 +64,10 @@ export default function ArtifactGrid({ artifacts }: { artifacts: SkillArtifact[]
                 </span>
               ) : null}
               <div className="min-w-0">
-                <p className="truncate font-hud text-[11px] font-bold tracking-[0.08em] text-text-primary uppercase">
+                <p className="truncate font-body text-[13px] font-semibold text-text-primary">
                   {artifact.name}
                 </p>
-                <p className="font-mono text-[9px] tracking-[0.16em] text-text-muted">
+                <p className="font-mono text-[10px] tracking-[0.08em] text-text-secondary">
                   {artifact.code}
                 </p>
               </div>
@@ -77,7 +77,7 @@ export default function ArtifactGrid({ artifacts }: { artifacts: SkillArtifact[]
                 </Badge>
               )}
             </div>
-            <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-text-secondary">
+            <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-text-secondary">
               {artifact.description}
             </p>
           </li>

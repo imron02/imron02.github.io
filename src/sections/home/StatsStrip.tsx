@@ -16,7 +16,6 @@ export default function StatsStrip() {
   const stats = [
     { label: "Projects shipped", value: projects.length, suffix: "" },
     { label: "Companies", value: companies.size, suffix: "" },
-    { label: "Current level", value: profile.level, suffix: "" },
     { label: "Years in the field", value: years, suffix: "+" },
   ];
 
@@ -25,7 +24,7 @@ export default function StatsStrip() {
       <h2 id="stats-title" className="sr-only">
         Career telemetry
       </h2>
-      <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
         {stats.map((stat) => (
           <div
             key={stat.label}

@@ -20,7 +20,7 @@ export default function SkillsSection() {
         data-reveal
         className="mt-2 font-display text-[clamp(1.8rem,4.4vw,2.8rem)] font-black tracking-tight text-text-primary uppercase"
       >
-        The <span className="text-primary">arsenal</span>
+        Skills <span className="text-primary">&amp; tools</span>
       </h2>
       <Suspense>
         <SkillsContent />

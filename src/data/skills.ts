@@ -2,8 +2,6 @@ export type SkillClassId = "frontend" | "mobile" | "backend" | "database" | "too
 
 export type ArtifactTier = "signature" | "primary" | "support" | "scout";
 
-export type ArtifactStatus = "equipped" | "scout";
-
 export type ArtifactIcon =
   | "route"
   | "boxes"
@@ -23,8 +21,8 @@ export interface SkillArtifact {
   /** Register code: "001-A", "FE-02", "MB-03", "EX-04". */
   code: string;
   tier: ArtifactTier;
-  baseStatus: ArtifactStatus;
-  equippedByDefault: boolean;
+  /** Counts toward the category's active-use meter when true. */
+  inActiveUse: boolean;
   /** File stem in `public/images/tech`. */
   logo?: string;
   icon?: ArtifactIcon;
@@ -50,17 +48,11 @@ export interface SkillCategory {
   artifacts: SkillArtifact[];
 }
 
-const equipped: ArtifactStatus = "equipped";
-
 function artifact(
-  overrides: Omit<SkillArtifact, "baseStatus" | "equippedByDefault"> & {
-    baseStatus?: ArtifactStatus;
-    equippedByDefault?: boolean;
-  },
+  overrides: Omit<SkillArtifact, "inActiveUse"> & { inActiveUse?: boolean },
 ): SkillArtifact {
   return {
-    baseStatus: equipped,
-    equippedByDefault: true,
+    inActiveUse: true,
     ...overrides,
   };
 }
@@ -84,7 +76,7 @@ export const skillCategories: SkillCategory[] = [
         tier: "signature",
         logo: "react",
         description:
-          "Component architecture for interfaces that stay fast as they grow — the core of every web and mobile build in the arsenal.",
+          "Component architecture for interfaces that stay fast as they grow — the core of every web and mobile build in my toolkit.",
         since: "2017",
         stack: "SSR / SPA",
         synergy: ["nextjs", "typescript", "react-native-fe", "tailwindcss"],
@@ -120,7 +112,7 @@ export const skillCategories: SkillCategory[] = [
         code: "FE-05",
         tier: "support",
         logo: "javascript",
-        description: "The runtime foundation under every interface in the arsenal.",
+        description: "The runtime foundation under every interface in my toolkit.",
       }),
       artifact({
         id: "html5",
@@ -392,8 +384,6 @@ export const skillCategories: SkillCategory[] = [
         name: "Large Language Models",
         code: "EX-01",
         tier: "scout",
-        baseStatus: "scout",
-        equippedByDefault: false,
         icon: "brain-circuit",
         description: "Prompt design, integration patterns, and model tradeoffs.",
       }),
@@ -402,8 +392,7 @@ export const skillCategories: SkillCategory[] = [
         name: "Retrieval-Augmented Generation",
         code: "EX-02",
         tier: "scout",
-        baseStatus: "scout",
-        equippedByDefault: false,
+        inActiveUse: false,
         icon: "layers",
         description: "Grounded answers over private product knowledge.",
       }),
@@ -412,8 +401,7 @@ export const skillCategories: SkillCategory[] = [
         name: "Vector Search",
         code: "EX-03",
         tier: "scout",
-        baseStatus: "scout",
-        equippedByDefault: false,
+        inActiveUse: false,
         icon: "radar",
         description: "Embedding indexes and similarity retrieval.",
       }),
@@ -422,8 +410,6 @@ export const skillCategories: SkillCategory[] = [
         name: "AI-assisted Development",
         code: "EX-04",
         tier: "scout",
-        baseStatus: "scout",
-        equippedByDefault: false,
         icon: "wand-sparkles",
         description: "Agent workflows for implementation and verification.",
       }),
@@ -432,8 +418,6 @@ export const skillCategories: SkillCategory[] = [
         name: "Computer Vision",
         code: "EX-05",
         tier: "scout",
-        baseStatus: "scout",
-        equippedByDefault: false,
         icon: "scan-eye",
         description: "Image signals and vision-model integration.",
       }),
@@ -446,13 +430,8 @@ export const skillArtifacts: SkillArtifact[] = skillCategories.flatMap(
 );
 
 export const skillProfile = {
-  classLabel: "Fullstack Engineer",
-  specialization: "Frontend Engineering",
-  experience: "10+ Years",
-  focus: "Modern Web & Mobile",
-  focusMeta: "ASTRO · PREACT · REACT NATIVE · AI",
-  syncLabel: "PROFILE SYNCED",
-  syncValue: "◈ 100%",
+  intro:
+    "Frontend, mobile, and backend disciplines — {tools} tools and platforms, with {active} in active use.",
 };
 
 export interface ResearchThread {
@@ -532,26 +511,3 @@ export const scanEntries: ScanEntry[] = [
     ok: true,
   },
 ];
-
-export interface SkillTreeNode {
-  id: string;
-  label: string;
-  x: number;
-  y: number;
-  core?: boolean;
-}
-
-export const skillTree = {
-  branch: "FRONTEND / CORE",
-  core: "react",
-  nodes: [
-    { id: "typescript", label: "TypeScript", x: 145, y: 37 },
-    { id: "nextjs", label: "Next.js", x: 261, y: 103 },
-    { id: "react-native-fe", label: "React Native", x: 261, y: 259 },
-    { id: "nodejs", label: "Node.js", x: 145, y: 331 },
-    { id: "tailwindcss", label: "Tailwind", x: 29, y: 259 },
-    { id: "javascript", label: "JavaScript", x: 29, y: 103 },
-    { id: "react", label: "REACT", x: 139, y: 174, core: true },
-  ] satisfies SkillTreeNode[],
-  links: 6,
-};

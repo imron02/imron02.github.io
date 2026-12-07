@@ -52,12 +52,6 @@ export type ProjectTechIcon =
   | "calendar"
   | "clock";
 
-// Single source for the HUD board tier chip: tone + short label.
-export const tierMeta: Record<"recommended" | "future", { tone: "gold" | "info"; chip: string }> = {
-  recommended: { tone: "gold", chip: "Rec" },
-  future: { tone: "info", chip: "Future" },
-};
-
 export interface Project {
   id: string;
   title: string;
@@ -75,7 +69,6 @@ export interface Project {
   difficulty: ProjectDifficulty;
   demoUrl?: string;
   featured: boolean;
-  tier?: "recommended" | "future";
   /** Long detail description; falls back to `description`. */
   summary?: string;
   /** Detail subtitle; falls back to `sector` without the separators. */
@@ -146,7 +139,6 @@ export const projects: Project[] = [
     difficulty: "expert",
     demoUrl: "https://myinout.io",
     featured: true,
-    tier: "recommended",
   },
   {
     id: "q004",
@@ -163,7 +155,6 @@ export const projects: Project[] = [
     difficulty: "advanced",
     demoUrl: "https://talentdna.me",
     featured: true,
-    tier: "recommended",
   },
   {
     id: "q005",
@@ -179,7 +170,6 @@ export const projects: Project[] = [
     status: "ongoing",
     difficulty: "expert",
     featured: true,
-    tier: "future",
   },
   {
     id: "q006",

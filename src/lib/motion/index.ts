@@ -6,6 +6,7 @@ import { initPointerEffects } from "./pointer";
 import { initReveal, initScramble } from "./reveal";
 import { initScroll } from "./scroll";
 import { initSplit } from "./split";
+import { initTypewriter } from "./typewriter";
 
 export { Flip } from "./plugins";
 
@@ -78,6 +79,7 @@ export function initMotion(): void {
     initScroll(),
     initSplit(),
     initPointerEffects(),
+    initTypewriter(),
   ];
 
   if (import.meta.env.DEV) {

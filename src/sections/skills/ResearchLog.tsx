@@ -11,14 +11,14 @@ export default function ResearchLog() {
   return (
     <div data-reveal className="rounded-m border border-border-subtle bg-surface/70 p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-hud text-[10px] font-semibold tracking-[0.2em] text-text-muted uppercase">
+        <p className="font-body text-[11px] font-semibold tracking-[0.08em] text-text-secondary uppercase">
           Research log · {researchThreads.length} threads
         </p>
         <ul className="flex flex-wrap gap-1.5" aria-label="Scouting tags">
           {scoutingTags.map((tag) => (
             <li
               key={tag}
-              className="rounded-xs border border-border-subtle bg-bg/60 px-2 py-0.5 font-mono text-[9px] tracking-[0.12em] text-text-muted uppercase"
+              className="rounded-xs border border-border-subtle bg-bg/60 px-2 py-0.5 font-mono text-[10px] tracking-[0.06em] text-text-secondary uppercase"
             >
               {tag}
             </li>
@@ -34,14 +34,14 @@ export default function ResearchLog() {
               data-reveal
               className="rounded-s border border-border-subtle bg-bg/60 p-3"
             >
-              <p className="flex items-center gap-2 font-hud text-[10px] font-bold tracking-widest text-text-primary uppercase">
+              <p className="flex items-center gap-2 font-body text-[12px] font-semibold tracking-[0.02em] text-text-primary uppercase">
                 <Icon className="size-4 shrink-0 text-neon-secondary" aria-hidden={true} />
                 {thread.title}
               </p>
-              <p className="mt-1.5 text-[12px] leading-relaxed text-text-secondary">
+              <p className="mt-1.5 text-[13px] leading-relaxed text-text-secondary">
                 {thread.descriptionShort}
               </p>
-              <p className="mt-2 font-mono text-[9px] tracking-[0.16em] text-primary uppercase">
+              <p className="mt-2 font-mono text-[10px] tracking-[0.08em] text-primary uppercase">
                 ◈ {thread.milestone}
               </p>
             </li>
@@ -52,14 +52,14 @@ export default function ResearchLog() {
         {scanEntries.map((entry) => (
           <li
             key={entry.id}
-            className="flex items-center justify-between gap-3 border-b border-border-subtle py-1.5 font-mono text-[10px] tracking-[0.12em] uppercase last:border-b-0"
+            className="flex items-center justify-between gap-3 border-b border-border-subtle py-1.5 font-mono text-[11px] tracking-[0.06em] uppercase last:border-b-0"
           >
-            <span className={entry.ok ? "text-success" : "text-text-muted"} aria-hidden="true">
+            <span className={entry.ok ? "text-success" : "text-text-secondary"} aria-hidden="true">
               {entry.mark}
             </span>
             <span className="flex-1 truncate text-text-secondary">{entry.name}</span>
-            <span className="hidden text-text-muted sm:inline">{entry.state}</span>
-            <span className="text-text-muted">{entry.time}</span>
+            <span className="hidden text-text-secondary sm:inline">{entry.state}</span>
+            <span className="text-text-secondary">{entry.time}</span>
           </li>
         ))}
       </ol>

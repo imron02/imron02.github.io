@@ -23,14 +23,14 @@ export default function SiteFooter({ active }: SiteFooterProps) {
         aria-hidden="true"
       />
       <Marquee className="border-y border-border-subtle py-3">
-        <span className="font-mono text-[10px] tracking-[0.22em] text-text-muted uppercase">
+        <span className="font-mono text-[11px] tracking-[0.14em] text-text-secondary uppercase">
           {ticker}
         </span>
-        <span className="font-mono text-[10px] tracking-[0.22em] text-primary uppercase"> ▸ </span>
-        <span className="font-hud text-[10px] tracking-[0.22em] text-neon-secondary uppercase">
+        <span className="font-mono text-[11px] tracking-[0.14em] text-primary uppercase"> ▸ </span>
+        <span className="font-hud text-[11px] tracking-[0.14em] text-neon-secondary uppercase">
           SYSTEM ONLINE
         </span>
-        <span className="font-mono text-[10px] tracking-[0.22em] text-text-muted uppercase">
+        <span className="font-mono text-[11px] tracking-[0.14em] text-text-secondary uppercase">
           {"//"}
         </span>
       </Marquee>
@@ -48,7 +48,7 @@ export default function SiteFooter({ active }: SiteFooterProps) {
             </span>
             Imron<span className="text-primary">::</span>World
           </a>
-          <p className="mt-4 font-mono text-[11px] leading-relaxed tracking-[0.08em] text-text-muted uppercase">
+          <p className="mt-4 font-mono text-[12px] leading-relaxed tracking-[0.04em] text-text-secondary uppercase">
             DESIGNED AS A PLAYABLE PORTFOLIO — NO TEMPLATE, NO GENERIC DASHBOARD
           </p>
         </div>
@@ -62,7 +62,7 @@ export default function SiteFooter({ active }: SiteFooterProps) {
               href={`#${item.id}`}
               aria-current={item.id === active ? "location" : undefined}
               className={cn(
-                "flex min-h-11 items-center font-hud text-[10px] tracking-[0.16em] uppercase lg:min-h-8",
+                "flex min-h-11 items-center font-body text-[12px] tracking-[0.04em] uppercase lg:min-h-8",
                 item.id === active
                   ? "font-semibold text-primary"
                   : "font-medium text-text-secondary transition-colors duration-150 hover:text-text-primary",
@@ -73,14 +73,14 @@ export default function SiteFooter({ active }: SiteFooterProps) {
           ))}
         </nav>
         <div className="lg:text-right">
-          <p className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-success uppercase lg:justify-end">
+          <p className="flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-[0.06em] text-success uppercase lg:justify-end">
             <span className="relative grid size-1.5 place-items-center" aria-hidden="true">
               <span className="absolute size-1.5 rounded-full bg-success motion-safe:animate-status-ping" />
               <span className="size-1.5 rounded-full bg-success" />
             </span>
             {profile.availability}
           </p>
-          <p className="mt-2 font-mono text-[10px] tracking-[0.12em] text-text-muted uppercase">
+          <p className="mt-2 font-mono text-[11px] tracking-[0.06em] text-text-secondary uppercase">
             {profile.locationShort} · {profile.utcOffsetLabel}
           </p>
         </div>

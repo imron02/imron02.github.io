@@ -1,10 +1,13 @@
+import { lazy, Suspense } from "react";
+import { profile } from "../../data/profile";
 import CareerPreview from "./CareerPreview";
 import IdentityBlock from "./IdentityBlock";
-import PortraitStack from "./PortraitStack";
 import ToolkitGrid from "./ToolkitGrid";
 
+const AboutReel = lazy(() => import("./AboutReel"));
+
 /**
- * About section: identity, CSS 3D portrait, career preview, toolkit.
+ * About section: identity, portrait showreel, career preview, toolkit.
  * One `<h2>`; subheads stay `<h3>` for heading order. Motion via shared
  * `data-reveal` / `data-scramble` / `data-counter` / `data-tilt` hooks.
  */
@@ -24,29 +27,34 @@ export default function AboutSection() {
       <h2
         id="about-title"
         data-reveal
-        className="mt-2 font-display text-[clamp(1.8rem,4.4vw,2.8rem)] font-black tracking-tight text-text-primary uppercase"
+        className="mt-3 font-display text-[clamp(1.8rem,4.4vw,2.8rem)] font-black tracking-tight text-text-primary uppercase"
       >
-        The <span className="text-primary">operator</span>
+        About
       </h2>
       <p data-reveal className="mt-3 max-w-[52ch] text-[14px] leading-relaxed text-text-secondary">
-        Human behind the HUD. Identity, signal strength, and the modules currently equipped.
+        {profile.aboutIntro}
       </p>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12">
-        <div data-reveal>
+      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,21rem)] lg:items-start lg:gap-12">
+        <div data-reveal className="min-w-0 lg:col-start-1 lg:row-start-1">
           <IdentityBlock />
         </div>
-        <div data-reveal="right">
-          <PortraitStack />
-        </div>
-      </div>
 
-      <div className="mt-10 grid gap-4 lg:grid-cols-2">
-        <div data-reveal>
-          <CareerPreview />
+        <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-stretch">
+          <div data-reveal="right" className="lg:sticky lg:top-24">
+            <Suspense fallback={null}>
+              <AboutReel />
+            </Suspense>
+          </div>
         </div>
-        <div data-reveal="right">
-          <ToolkitGrid />
+
+        <div className="grid min-w-0 gap-4 lg:col-start-1 lg:row-start-2 xl:grid-cols-2">
+          <div data-reveal className="min-w-0">
+            <CareerPreview />
+          </div>
+          <div data-reveal="right" className="min-w-0">
+            <ToolkitGrid />
+          </div>
         </div>
       </div>
     </section>

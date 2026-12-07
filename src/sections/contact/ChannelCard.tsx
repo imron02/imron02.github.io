@@ -39,7 +39,7 @@ export default function ChannelCard({
         aria-label={`${channel.title} — ${HANDLES[channel.id]}`}
       >
         <span className="flex items-center justify-between gap-2">
-          <span className="font-mono text-[10px] tracking-[0.18em] text-neon-secondary uppercase">
+          <span className="font-mono text-[11px] tracking-widest text-neon-secondary uppercase">
             {channel.code} :: {channel.state}
           </span>
           <Icon className="size-4 shrink-0 text-neon-secondary" aria-hidden={true} />
@@ -47,13 +47,11 @@ export default function ChannelCard({
         <span className="font-display text-[18px] font-bold tracking-[0.02em] text-text-primary uppercase">
           {channel.title}
         </span>
-        <span className="font-mono text-[11px] tracking-[0.06em] text-primary">
-          {channel.eyebrow}
-        </span>
-        <span className="text-[12px] leading-relaxed text-text-secondary">
+        <span className="font-body text-[12px] font-medium text-primary">{channel.eyebrow}</span>
+        <span className="text-[13px] leading-relaxed text-text-secondary">
           {channel.description}
         </span>
-        <span className="mt-auto truncate pt-1 font-mono text-[11px] text-text-muted">
+        <span className="mt-auto truncate pt-1 font-mono text-[12px] text-text-secondary">
           {HANDLES[channel.id]}
           <span className="ml-2 text-primary" aria-hidden="true">
             ↗

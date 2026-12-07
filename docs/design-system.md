@@ -11,7 +11,7 @@
 Only project stylesheet; font packages are imported in `src/main.tsx` (Inter Variable + Orbitron Variable). Every component is styled with Tailwind utilities in the `.tsx` file that renders it. Shared class data lives in two helpers:
 
 - **`cn(...)`** (`src/lib/cn.ts`) = `twMerge(clsx(...))`. Conflicting utilities in the same class group collapse, **last argument wins**. Caller's `className` / `bodyClassName` is always the last `cn` argument. Tuned so `font-size` does not resolve against `leading`, and every project animation merges as one group.
-- **`cva(...)`** (`class-variance-authority`) — variants as data: `ui/` primitives plus `CyberPanel` and `GlitchText` recipes. cva only concatenates; wrap it in `cn(...)` only when another source must merge over it.
+- **`cva(...)`** (`class-variance-authority`) — variants as data: `ui/` primitives plus the `GlitchText` recipe. cva only concatenates; wrap it in `cn(...)` only when another source must merge over it.
 
 Hard rules:
 
@@ -45,7 +45,7 @@ All CSS custom properties under `:root` via `@theme`. Palette lock: **IMRON // N
 
 **CTA:** `--color-cta-start/mid/deep/end`, `--color-cta-stroke`
 
-**Type:** `--font-display` + `--font-hud` = Orbitron Variable, `--font-body` = Inter Variable, `--font-mono` = system monospace stack. Loaded via `@fontsource-variable/*` in `src/main.tsx`.
+**Type:** `--font-display` = Orbitron Variable, `--font-hud` + `--font-body` = Inter Variable, `--font-mono` = system monospace stack. Orbitron stays reserved for display headings and large numerals. Loaded via `@fontsource-variable/*` in `src/main.tsx`.
 
 **Texture controls:** `--grid-size` 40px, `--grid-opacity`, `--scanline-gap` 3px, `--scanline-opacity`, `--noise-opacity`.
 
@@ -57,7 +57,7 @@ Never introduce a raw colour literal in TSX or CSS. Whole-token values use gener
 
 ## Typography (`src/lib/typography.ts`)
 
-`text({ role })` cva. Roles: `heading-2` (28px display) · `heading-3` (22px) · `body-sm` (14px) · `caption` (12px) · `hud-label` (9px Orbitron, uppercase, 0.18em, muted) · `hud-micro` (8px). Every role bundles `m-0`, family, line-height, tracking where relevant, colour. HUD voice = uppercase Orbitron with wide tracking; body copy Inter; mono readouts use `font-mono`.
+`text({ role })` cva. Roles: `heading-2` (28px display) · `heading-3` (22px) · `body-sm` (14px) · `caption` (12px) · `hud-label` (11px Inter, uppercase, 0.1em, secondary) · `hud-micro` (10px, 0.08em, muted). Every role bundles `m-0`, family, line-height, tracking where relevant, colour. HUD voice = uppercase Inter with moderate tracking; display headings and numerals use Orbitron; body copy Inter; mono readouts use `font-mono`.
 
 `cn` does not resolve font-size against line-height, so callers can resize a role without losing leading: `cn(text({ role: "hud-label" }), "text-[8px]")`.
 
@@ -79,7 +79,7 @@ Inline recipes — no classes:
 | ------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | `Button`      | `variant` `primary\|secondary\|ghost\|danger\|disabled`, `icon`, `trailingIcon`, `href`, `external`, `disabled`, `type` | Renders `<a>` when `href` is set; `external` adds `target="_blank" rel="noreferrer"`. |
 | `IconButton`  | `label` (required), `icon`, `tone`, `size`                                                                              | Always sets `aria-label` + `title`. Icon-only buttons must use this.                  |
-| `Panel`       | `variant` `hud\|glass\|floating\|modal`, `accent`, `as`, `bodyClassName`, `spine`, `spineClassName`                     | Generic shell. Marketing sections use `CyberPanel`.                                   |
+| `Panel`       | `variant` `hud\|glass\|floating\|modal`, `accent`, `as`, `bodyClassName`, `spine`, `spineClassName`                     | Generic shell with HUD, glass, floating, and modal variants.                          |
 | `Badge`       | `tone` `gold\|primary\|secondary\|muted\|success\|danger\|info`                                                         | Non-interactive chip.                                                                 |
 | `ProgressBar` | `value` 0–100, `label`, `tone`                                                                                          | Clamps internally, exposes `role="progressbar"`.                                      |
 | `StatTile`    | `label`, `value`, `sub`, `subTone`                                                                                      | Static metric block.                                                                  |
@@ -92,7 +92,6 @@ Inline recipes — no classes:
 | `CodeRain`       | Canvas code-rain for the home hero only. DPR ≤ 1.5, ≤ 90 columns, paused offscreen/hidden, not mounted under reduce, full rAF/listener cleanup. `aria-hidden`.                              |
 | `BootOverlay`    | 1.2 s boot sequence. Session-scoped via `sessionStorage` key `imron:boot`, skipped under reduce, dismissed by key/pointer/wheel/touch, `role="status"` progress line, no focusable targets. |
 | `GlitchText`     | One real text node plus two `aria-hidden` glitch layers. `as` picks the semantic tag; `split` marks the real span for the home `SplitText` treatment.                                       |
-| `CyberPanel`     | `variant` `plain\|framed\|holo`, optional `title` + `meta` HUD header, bracket corners, neon spine, `tilt` opt-in (`card` ≤ 10°, `panel` ≤ 6°). Built with cva + `cn`.                      |
 | `Reticle`        | Pointer-fine cursor ring driven by `quickTo`. Hidden on touch/reduce, `aria-hidden`, `pointer-events-none`; native cursor stays visible.                                                    |
 | `Marquee`        | Duplicated track with the second copy `aria-hidden`; `motion-safe:animate-marquee`, pauses on hover/focus-within, no overflow.                                                              |
 | `ScrollProgress` | Fixed neon bar (`data-progress`) driven by the scroll engine. `aria-hidden`.                                                                                                                |

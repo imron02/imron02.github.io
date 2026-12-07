@@ -125,7 +125,7 @@
   /* Type */
   --font-display: "Orbitron Variable", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-hud: "Orbitron Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-hud: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono:
     ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
@@ -462,6 +462,8 @@
   html {
     color-scheme: dark;
     background-color: var(--color-bg);
+    /* Keep the gutter reserved when a modal locks scroll, avoiding a layout shift. */
+    scrollbar-gutter: stable;
   }
 
   body {
@@ -481,6 +483,12 @@
   :focus-visible {
     outline: 3px solid var(--color-focus-ring);
     outline-offset: 2px;
+  }
+
+  dialog::backdrop {
+    background-color: color-mix(in srgb, var(--color-bg) 82%, transparent);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
   }
 }
 
@@ -506,6 +514,32 @@
 
 [data-motion="js"] [data-tilt] {
   transform-style: preserve-3d;
+}
+
+/* Typewriter: the source paragraph keeps the full bio in the accessibility
+   tree and reserves the block height. Only when motion is armed does the
+   aria-hidden layer replace it visually and type the copy in. */
+[data-typewriter-layer] {
+  display: none;
+}
+
+[data-motion="js"] [data-typewriter-source] {
+  color: transparent;
+}
+
+[data-motion="js"] [data-typewriter-layer] {
+  display: block;
+}
+
+/* Forced-colors users get the real paragraph once, not the animated duplicate. */
+@media (forced-colors: active) {
+  [data-motion="js"] [data-typewriter-source] {
+    color: CanvasText;
+  }
+
+  [data-motion="js"] [data-typewriter-layer] {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

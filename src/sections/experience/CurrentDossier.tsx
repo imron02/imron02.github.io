@@ -1,7 +1,7 @@
 import { experience } from "../../data/experience";
 
 /**
- * Current-role dossier: active quest detail + career counters.
+ * Current-role summary: active role detail + career counters.
  * Everything derives from `experience`.
  */
 export default function CurrentDossier() {
@@ -11,27 +11,25 @@ export default function CurrentDossier() {
 
   return (
     <aside
-      aria-label="Current assignment dossier"
+      aria-label="Current role summary"
       className="rounded-m border border-border-subtle bg-surface/70 p-4 sm:p-5 lg:sticky lg:top-24 lg:self-start"
     >
-      <p className="font-hud text-[10px] font-semibold tracking-[0.2em] text-text-muted uppercase">
-        Dossier {"//"} current assignment
+      <p className="font-body text-[11px] font-semibold tracking-[0.08em] text-text-secondary uppercase">
+        Current role
       </p>
-      <p className="mt-3 font-display text-[16px] font-bold tracking-[0.02em] text-text-primary uppercase">
-        {current.role}
-      </p>
-      <p className="mt-1 font-hud text-[11px] tracking-widest text-neon-secondary uppercase">
+      <p className="mt-3 font-body text-[16px] font-semibold text-text-primary">{current.role}</p>
+      <p className="mt-1 font-body text-[12px] font-medium text-neon-secondary">
         {current.company} · {current.start} → {current.end}
       </p>
       {current.summary && (
-        <p className="mt-3 text-[12px] leading-relaxed text-text-secondary">{current.summary}</p>
+        <p className="mt-3 text-[13px] leading-relaxed text-text-secondary">{current.summary}</p>
       )}
       {current.achievements && (
         <ul className="mt-3 flex flex-col gap-1.5">
           {current.achievements.map((achievement) => (
             <li
               key={achievement}
-              className="flex gap-2 text-[12px] leading-relaxed text-text-secondary"
+              className="flex gap-2 text-[13px] leading-relaxed text-text-secondary"
             >
               <span className="text-primary" aria-hidden="true">
                 ▸
@@ -48,9 +46,7 @@ export default function CurrentDossier() {
           { label: "Years", value: years },
         ].map((stat) => (
           <div key={stat.label}>
-            <dt className="font-mono text-[9px] tracking-[0.18em] text-text-muted uppercase">
-              {stat.label}
-            </dt>
+            <dt className="font-body text-[11px] font-medium text-text-secondary">{stat.label}</dt>
             <dd className="mt-1 font-display text-[22px] leading-none font-black text-text-primary">
               <span data-counter={String(stat.value)}>{stat.value}</span>
             </dd>

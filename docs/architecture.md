@@ -6,14 +6,14 @@
 
 One static HTML page built by Vite + React 19 + TypeScript. No router, no SSR, no backend, no store. Six scroll sections share the same document; nav is anchor + scroll spy. Content comes from `src/data/*` and is rendered by React components.
 
-| Section       | Content source                                              | Role                                                                     |
-| ------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `#home`       | `profile.ts`, `projects.ts`, `experience.ts`                | Boot, glitch H1, HoloCore 3D, stats, marquee, featured rail              |
-| `#about`      | `profile.ts`, `attributes.ts`, `experience.ts`, `skills.ts` | Identity, terminal bio, 3D portrait, fact tiles, career preview, toolkit |
-| `#work`       | `projects.ts`, `tech.ts`                                    | 18 projects, filter, 3D card stack, dossier                              |
-| `#skills`     | `skills.ts`                                                 | Category grid, meters, artifact cards, research log                      |
-| `#experience` | `experience.ts`                                             | DrawSVG timeline, depth rail, dossier, counters                          |
-| `#contact`    | `contact.ts`, `profile.ts`                                  | Typing terminal, channel cards, 3D portal, mailto CTA                    |
+| Section       | Content source                                              | Role                                                                           |
+| ------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `#home`       | `profile.ts`, `projects.ts`, `experience.ts`                | Boot, glitch H1, HoloCore 3D, stats, marquee, featured rail                    |
+| `#about`      | `profile.ts`, `attributes.ts`, `experience.ts`, `skills.ts` | Identity, terminal bio, portrait showreel, fact tiles, career preview, toolkit |
+| `#work`       | `projects.ts`, `tech.ts`                                    | 18 projects, filter, 3D card stack, project summary                            |
+| `#skills`     | `skills.ts`                                                 | Category grid, meters, artifact cards, research log                            |
+| `#experience` | `experience.ts`                                             | DrawSVG timeline, depth rail, current-role summary, counters                   |
+| `#contact`    | `contact.ts`, `profile.ts`                                  | Typing terminal, channel cards, 3D portal, mailto CTA                          |
 
 Deep links use `#project-<id>` anchors; every section carries `scroll-mt-28` so the sticky header never covers a target.
 
@@ -39,11 +39,12 @@ The root wrapper is `overflow-x-clip`; the Backdrop is fixed behind it. Do not a
 
 ## Shell hooks
 
-| Hook                    | File                                   | Contract                                                                                                                                                                       |
-| ----------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `useActiveSection(ids)` | `src/hooks/useActiveSection.ts`        | One `IntersectionObserver` over the section elements; the section crossing the `-25% / -55%` band wins; returns the id used for `aria-current="location"` in header and footer |
-| Boot sequence           | `src/components/cyber/BootOverlay.tsx` | `sessionStorage["imron:boot"]`, 600 ms plus a 200 ms fade, dismiss on key/pointer/wheel/touch, `role="status"` readout, every timer cleared on unmount                         |
-| Mobile menu             | `src/components/site/SiteHeader.tsx`   | Opens from the trigger, moves focus to the first link, Tab cycles inside only while open, Escape/outside click closes, focus returns to the trigger                            |
+| Hook                    | File                                   | Contract                                                                                                                                                                                          |
+| ----------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useActiveSection(ids)` | `src/hooks/useActiveSection.ts`        | One `IntersectionObserver` over the section elements; the section crossing the `-25% / -55%` band wins; returns the id used for `aria-current="location"` in header and footer                    |
+| Boot sequence           | `src/components/cyber/BootOverlay.tsx` | `sessionStorage["imron:boot"]`, 600 ms plus a 200 ms fade, dismiss on key/pointer/wheel/touch, `role="status"` readout, every timer cleared on unmount                                            |
+| Mobile menu             | `src/components/site/SiteHeader.tsx`   | Opens from the trigger, moves focus to the first link, Tab cycles inside only while open, Escape/outside click closes, focus returns to the trigger                                               |
+| Interaction feedback    | `src/hooks/useInteractionFeedback.ts`  | One delegated `click` listener plays a synthesized glitch stutter and a short vibration on controls only; on by default, muted from the header toggle, 50 ms cooldown, `data-no-feedback` opt-out |
 
 `NAV_ITEMS` in `SiteHeader.tsx` is the single source of anchor labels and ids; `App` derives the scroll-spy id list from it.
 
@@ -51,17 +52,18 @@ The root wrapper is `overflow-x-clip`; the Backdrop is fixed behind it. Do not a
 
 Single entry point: `src/lib/motion/index.ts`, loaded at idle from `App`. It reads declarative data attributes and never owns copy.
 
-| File           | Owns                                                                                                                                                                 |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `config.ts`    | `MOTION_QUERIES`, `REVEAL_MOTION`, `PARALLAX_MOTION`, `SPLIT_TYPE`, `currentBreakpoint()`, `revealAmount()` — every breakpoint number lives here                     |
-| `plugins.ts`   | Registers `ScrollTrigger`, `SplitText`, `DrawSVGPlugin` once                                                                                                         |
-| `useMotion.ts` | `idle import + `destroyMotion()`cleanup, once from`App`                                                                                                              |
-| `reveal.ts`    | IntersectionObserver batches for `data-reveal`; ScrollTrigger for `data-reveal-mask` (a `clip-path` pre-state hides the node from observers); `data-scramble` decode |
-| `scroll.ts`    | `data-parallax` scrub, `data-pin-rail` + `[data-pin-track]` pin, `data-progress`, debounced refresh                                                                  |
-| `split.ts`     | `data-split` treatment per breakpoint                                                                                                                                |
-| `counters.ts`  | `data-counter` count-up with prefix/suffix/decimals                                                                                                                  |
-| `pointer.ts`   | `data-tilt` rotation + glare, `data-magnetic` pull                                                                                                                   |
-| `index.ts`     | `initMotion`, `teardownMotion`, `refreshMotion`, `destroyMotion`; reduced-motion removal and re-arm of `data-motion`                                                 |
+| File            | Owns                                                                                                                                                                 |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `config.ts`     | `MOTION_QUERIES`, `REVEAL_MOTION`, `PARALLAX_MOTION`, `SPLIT_TYPE`, `currentBreakpoint()`, `revealAmount()` — every breakpoint number lives here                     |
+| `plugins.ts`    | Registers `ScrollTrigger`, `SplitText`, `DrawSVGPlugin` once                                                                                                         |
+| `useMotion.ts`  | `idle import + `destroyMotion()`cleanup, once from`App`                                                                                                              |
+| `reveal.ts`     | IntersectionObserver batches for `data-reveal`; ScrollTrigger for `data-reveal-mask` (a `clip-path` pre-state hides the node from observers); `data-scramble` decode |
+| `scroll.ts`     | `data-parallax` scrub, `data-pin-rail` + `[data-pin-track]` pin, `data-progress`, debounced refresh                                                                  |
+| `split.ts`      | `data-split` treatment per breakpoint                                                                                                                                |
+| `counters.ts`   | `data-counter` count-up with prefix/suffix/decimals                                                                                                                  |
+| `pointer.ts`    | `data-tilt` rotation + glare, `data-magnetic` pull                                                                                                                   |
+| `typewriter.ts` | one-shot `data-typewriter` typing; accessible source node holds the full copy                                                                                        |
+| `index.ts`      | `initMotion`, `teardownMotion`, `refreshMotion`, `destroyMotion`; reduced-motion removal and re-arm of `data-motion`                                                 |
 
 Motion matrix (source: `src/lib/motion/config.ts`):
 
@@ -82,6 +84,7 @@ Rules:
 - Global pointer listeners are delegated and passive; unmount disconnects observers, kills tweens/triggers, and removes listeners.
 - `ScrollTrigger.config({ ignoreMobileResize: true })`; scrub tweens use `invalidateOnRefresh`; resize/orientation refresh is debounced 180 ms.
 - If reduced motion turns on at runtime, `teardownMotion()` kills every trigger and drops `data-motion`; turning it back off re-inits the engine without a reload.
+- The typewriter types once on intersection. The full copy stays in a visible source node for reduced motion and no-JS; the animated `aria-hidden` layer only shows while `data-motion="js"` is set, so screen readers receive the bio once.
 - CSS ambient loops and GSAP never animate the same property on the same node.
 - Dev builds expose `window.__motion = { triggers, reinit }` for verification scripts only; it does not exist under reduce or in production.
 
@@ -99,6 +102,7 @@ Hook contract (consumed by sections, implemented by the engine):
 | `data-pin-rail` + `data-pin-track` | —                                                      | desktop ≥1024 + 640 px height, no reduce         |
 | `data-progress`                    | —                                                      | motion only                                      |
 | `data-split`                       | —                                                      | tablet lines, desktop lines + words              |
+| `data-typewriter`                  | final text                                             | motion only; types once when visible             |
 | `data-holo`                        | —                                                      | viewport tracking for the lazy Three.js HoloCore |
 
 `data-draw`, `data-depth`, and `data-flip` are section-specific hooks; `DrawSVG` and `Flip` are registered by the shared plugin module and used by experience/work.
@@ -118,18 +122,21 @@ Chrome passed 390×844, 768×1024, 1024×768, 1440×900, and 844×390 with no ho
 
 `pnpm build` reports the CSS entry, JavaScript chunks, and fonts. The hard budget is ≤100 KB initial JS, ≤150 KB lazy 3D, and ≤250 KB total.
 
-2026-12-03 production build, gzip sizes in KB:
+2026-12-07 production build, gzip sizes in KB:
 
 | Chunk                 |   Size |
 | --------------------- | -----: |
 | Initial entry         |  99.99 |
 | HoloCore              |  65.66 |
-| GSAP and motion hooks |  61.23 |
-| Skills content        |   6.91 |
+| GSAP and motion hooks |  61.45 |
+| Skills content        |   6.81 |
+| About showreel        |   1.85 |
 | Code rain             |   1.29 |
-| Total                 | 235.08 |
+| Interaction feedback  |   1.48 |
+| Icon button           |   0.55 |
+| Total                 | 239.08 |
 
-Phase 2 reduced the initial entry from 167.40 KB and HoloCore from 186.52 KB. The initial entry keeps the page shell and its anchors. GSAP, skills content, and code rain each have separate async chunks. The hero image preload is in the initial HTML.
+Phase 2 reduced the initial entry from 167.40 KB and HoloCore from 186.52 KB. The initial entry keeps the page shell and its anchors. GSAP, skills content, code rain, the About showreel, and interaction feedback each have separate async chunks. At 640 px and wider the hero image is preloaded from the initial HTML; below 640 px it renders as a 64 px strip and preloads the 640w variant, `workspace-640.webp`. HoloCore waits for the first contentful paint before importing the 3D chunk, so the module cannot compete with the hero for LCP. Reduced-motion visitors skip that import entirely.
 
 Chrome DevTools measured the following with cache disabled on the local production preview. The mobile profile used 390×844, 4× CPU slowdown, 150 ms latency, and 1.6 Mbps download.
 
@@ -139,9 +146,9 @@ Chrome DevTools measured the following with cache disabled on the local producti
 | DevTools mobile, after Phase 2  | 1.33 s | 0.00002 |                            58 ms |
 | DevTools desktop, after Phase 2 | 0.12 s |       0 |              No task above 50 ms |
 
-Lighthouse 13.6.0 scored accessibility 100 on mobile and desktop. The simulated mobile profile scored performance 94 and reported 2.98 s LCP, 0.00002 CLS, and an 81 ms longest task. Desktop scored performance 100 with 0.80 s LCP and 0.00293 CLS. The mobile Lighthouse LCP remains above the 2.5 s target.
+Lighthouse 13.6.0 in the final revision scored performance 100 and accessibility 100 on both profiles. Mobile reported 0.8 s FCP, 0.8 s LCP, 0 ms TBT, and 0 CLS, with the hero H1 as the LCP element. Desktop reported 0.2 s FCP, 0.7 s LCP, 0 ms TBT, and 0.001 CLS, with the workspace image as the LCP element. The earlier mobile 2.98 s LCP was returned to 0.8 s by cropping the workspace frame below 640 px and gating its preload.
 
-Chrome recorded a separate desktop trace while scrolling to the globe, with no task above 50 ms in that run. Disabling WebGL displayed the decorative CSS fallback. Keyboard testing covered the skip link, mobile menu, work filtering, and visibility of all six pinned desktop cards. Chrome's accessibility tree showed one named H1 and labeled interactive controls. Hardware touch and an actual screen reader remain outside these runs.
+Chrome recorded a separate desktop trace while scrolling to the globe, with no task above 50 ms in that run. Disabling WebGL displayed the decorative CSS fallback, and the hero remained complete with reduced motion enabled. Keyboard testing covered the skip link, mobile menu, work filtering, and visibility of all six pinned desktop cards. Chrome's accessibility tree showed one named H1 and labeled interactive controls. A WCAG AA sweep of 53 visible text/background pairs found no failures; the lowest ratio was 5.85:1 for primary text. Physical iPhone and manual screen-reader validation remain outside this environment.
 
 ## Where new code goes
 

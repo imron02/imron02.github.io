@@ -5,6 +5,7 @@ import ScrollProgress from "./components/cyber/ScrollProgress";
 import SiteFooter from "./components/site/SiteFooter";
 import SiteHeader, { NAV_ITEMS } from "./components/site/SiteHeader";
 import { useActiveSection } from "./hooks/useActiveSection";
+import { useInteractionFeedback } from "./hooks/useInteractionFeedback";
 import { useMotion } from "./lib/motion/useMotion";
 import HomeSection from "./sections/home/HomeSection";
 import AboutSection from "./sections/about/AboutSection";
@@ -18,6 +19,7 @@ const SECTION_IDS = NAV_ITEMS.map((item) => item.id);
 export default function App() {
   const active = useActiveSection(SECTION_IDS);
   useMotion();
+  useInteractionFeedback();
 
   return (
     <>

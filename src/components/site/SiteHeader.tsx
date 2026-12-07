@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { profile } from "../../data/profile";
 import { cn } from "../../lib/cn";
+
+const FeedbackToggle = lazy(() => import("../ui/FeedbackToggle"));
 
 export interface NavItem {
   label: string;
@@ -119,6 +121,10 @@ export default function SiteHeader({ active }: SiteHeaderProps) {
           <span className="sm:hidden">Open</span>
           <span className="hidden sm:inline">{profile.availability}</span>
         </span>
+
+        <Suspense fallback={<span aria-hidden="true" className="block size-7.5 shrink-0" />}>
+          <FeedbackToggle />
+        </Suspense>
 
         <button
           ref={triggerRef}

@@ -12,15 +12,15 @@ export default function CareerPreview() {
   return (
     <div className="rounded-m border border-border-subtle bg-surface/70 p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-hud text-[10px] font-semibold tracking-[0.2em] text-text-muted uppercase">
-          Career preview · {experience.length} roles
+        <p className="font-body text-[11px] font-medium tracking-[0.08em] text-text-secondary">
+          Experience · {experience.length} roles
         </p>
         <a
           href="#experience"
           data-magnetic="0.16"
-          className="font-hud text-[10px] font-semibold tracking-[0.18em] text-primary uppercase hover:text-primary-hover"
+          className="font-body text-[11px] font-semibold tracking-[0.04em] text-primary hover:text-primary-hover"
         >
-          Open career log →
+          View experience →
         </a>
       </div>
       <ol className="mt-4 flex flex-col gap-3">
@@ -31,15 +31,15 @@ export default function CareerPreview() {
             className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border-subtle pb-3 last:border-b-0 last:pb-0"
           >
             <div className="min-w-0">
-              <p className="truncate font-display text-[13px] font-bold tracking-[0.04em] text-text-primary uppercase">
+              <p className="truncate font-body text-[14px] font-semibold text-text-primary">
                 {item.role}
-                <span className="text-text-muted"> · {item.company}</span>
+                <span className="font-normal text-text-secondary"> · {item.company}</span>
               </p>
-              <p className="mt-1 font-mono text-[10px] tracking-[0.14em] text-text-muted uppercase">
+              <p className="mt-1 font-body text-[11px] leading-normal text-text-secondary">
                 {item.technologies.slice(0, 3).join(" · ")}
               </p>
             </div>
-            <p className="font-mono text-[10px] tracking-[0.16em] text-neon-secondary uppercase">
+            <p className="font-body text-[11px] font-medium text-neon-secondary">
               {item.start} → {item.end}
             </p>
           </li>

@@ -10,9 +10,9 @@ export const text = cva("m-0", {
       "body-sm": "font-body text-[14px] leading-[1.57] font-normal text-text-primary",
       caption: "font-body text-[12px] leading-normal font-normal text-text-primary",
       "hud-label":
-        "font-hud text-[9px] leading-[1.2] font-normal tracking-[0.18em] uppercase text-text-muted",
+        "font-hud text-[11px] leading-[1.2] font-medium tracking-widest uppercase text-text-secondary",
       "hud-micro":
-        "font-hud text-[8px] leading-[1.2] font-normal tracking-[0.12em] uppercase text-text-disabled",
+        "font-hud text-[10px] leading-[1.2] font-normal tracking-[0.08em] uppercase text-text-muted",
     },
   },
 });

@@ -22,15 +22,15 @@ export default function ToolkitGrid() {
   return (
     <div className="rounded-m border border-border-subtle bg-surface/70 p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-hud text-[10px] font-semibold tracking-[0.2em] text-text-muted uppercase">
-          Toolkit · {attributes.length} modules
+        <p className="font-body text-[11px] font-medium tracking-[0.08em] text-text-secondary">
+          Core toolkit · {attributes.length} skills
         </p>
         <a
           href="#skills"
           data-magnetic="0.16"
-          className="font-hud text-[10px] font-semibold tracking-[0.18em] text-primary uppercase hover:text-primary-hover"
+          className="font-body text-[11px] font-semibold tracking-[0.04em] text-primary hover:text-primary-hover"
         >
-          Open arsenal →
+          View skills →
         </a>
       </div>
       <ul className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -43,11 +43,11 @@ export default function ToolkitGrid() {
               className="rounded-s border border-border-subtle bg-bg/60 p-3"
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="flex min-w-0 items-center gap-2 font-hud text-[10px] font-semibold tracking-[0.12em] text-text-primary uppercase">
+                <p className="flex min-w-0 items-center gap-2 font-body text-[12px] font-semibold text-text-primary">
                   <Icon className="size-3.5 shrink-0 text-neon-secondary" aria-hidden={true} />
                   <span className="truncate">{attribute.name}</span>
                 </p>
-                <span className="font-mono text-[10px] tracking-[0.14em] text-primary uppercase">
+                <span className="font-body text-[11px] font-semibold text-primary">
                   <span data-counter={String(attribute.level)}>{attribute.level}</span>
                   /5
                 </span>
@@ -75,7 +75,7 @@ export default function ToolkitGrid() {
                   );
                 })}
               </div>
-              <p className="mt-2 font-mono text-[9px] tracking-[0.18em] text-text-muted uppercase">
+              <p className="mt-2 font-body text-[11px] tracking-[0.04em] text-text-secondary uppercase">
                 {attribute.tier}
               </p>
             </li>

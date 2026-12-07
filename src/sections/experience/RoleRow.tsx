@@ -19,22 +19,24 @@ export default function RoleRow({ item, index }: { item: ExperienceItem; index: 
         aria-hidden="true"
       />
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p className="font-display text-[14px] font-bold tracking-[0.02em] text-text-primary uppercase">
+        <p className="font-body text-[15px] font-semibold text-text-primary">
           {item.role}
-          {item.active && <span className="ml-2 text-[10px] text-primary">● ACTIVE QUEST</span>}
+          {item.active && (
+            <span className="ml-2 text-[11px] font-medium text-primary">● Active</span>
+          )}
         </p>
-        <p className="font-mono text-[10px] tracking-[0.16em] text-neon-secondary uppercase">
+        <p className="font-mono text-[11px] tracking-[0.08em] text-neon-secondary uppercase">
           {item.start} → {item.end}
         </p>
       </div>
-      <p className="font-hud text-[11px] font-semibold tracking-widest text-text-secondary uppercase">
-        {String(index + 1).padStart(2, "0")} :: {item.company}
-        {item.parallel ? " · PARALLEL CONTRACT" : ""}
+      <p className="font-body text-[12px] font-medium text-text-secondary">
+        {String(index + 1).padStart(2, "0")} · {item.company}
+        {item.parallel ? " · Parallel contract" : ""}
       </p>
       {item.summary && (
-        <p className="text-[12px] leading-relaxed text-text-muted">{item.summary}</p>
+        <p className="text-[13px] leading-relaxed text-text-secondary">{item.summary}</p>
       )}
-      <p className="font-mono text-[10px] tracking-[0.12em] text-text-muted uppercase">
+      <p className="font-mono text-[11px] tracking-[0.04em] text-text-secondary">
         {item.technologies.join(" · ")}
       </p>
     </li>

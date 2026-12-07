@@ -39,8 +39,7 @@ export const contactChannels: ContactChannel[] = [
     title: "GITHUB",
     eyebrow: "EXPLORE MY CODE",
     state: "PUBLIC",
-    description:
-      "Discover the projects, experiments, and open-source artifacts behind this portfolio.",
+    description: "Discover the projects, experiments, and open-source work behind this portfolio.",
   },
 ];
 

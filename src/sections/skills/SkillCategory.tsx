@@ -33,7 +33,7 @@ export default function SkillCategory({ category }: { category: Category }) {
             {category.title}
           </h3>
         </div>
-        <p className="mt-1.5 text-[12px] leading-relaxed text-text-secondary">
+        <p className="mt-1.5 text-[13px] leading-relaxed text-text-secondary">
           {category.description}
         </p>
         <div className="mt-4">

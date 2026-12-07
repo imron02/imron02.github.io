@@ -6,7 +6,7 @@ Guide for AI agents on **Imron World** — single-page React portfolio with resp
 
 Do **not** read every file in `docs/`. Use routing table below, read matching doc, then open only source files you will edit.
 
-Never read: `dist/`, `node_modules/`, `.astro/`, `.omp/`, `pnpm-lock.yaml`, `skills-lock.json`.
+Never read: `dist/`, `node_modules/`, `.omp/`, `pnpm-lock.yaml`, `skills-lock.json`.
 
 ## Project snapshot
 
@@ -96,7 +96,7 @@ Commands: `/map <task>`, `/verify`, `/ui-review` — each runs its agent as a ba
 8. **HoloCore constraints.** Lazy load near viewport; DPR ≤1.25/1.5/1.75 and particles ≤900/1800/3200 at mobile/tablet/desktop; pause offscreen/hidden; dispose renderer/materials/geometries; keep fallback.
 9. **Do not add dependencies or binary assets without explicit approval.**
 10. **Touch only what the task needs.** No drive-by refactors or placeholder cleanup.
-11. **Never edit generated or vendored paths:** `dist/`, `.astro/`, `node_modules/`, `.omp/`, `pnpm-lock.yaml` by hand.
+11. **Never edit generated or vendored paths:** `dist/`, `node_modules/`, `.omp/`, `pnpm-lock.yaml` by hand.
 12. **`pnpm-workspace.yaml` is a pin allowlist, not workspace config.** Do not restructure it.
 13. **Canonical Tailwind classes.** Use scale/token utility when exact match exists; use arbitrary values only when no canonical utility exists. `pnpm run lint` enforces.
 
