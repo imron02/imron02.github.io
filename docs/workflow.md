@@ -15,6 +15,7 @@ pnpm format:check # Prettier --check
 pnpm check        # tsc --noEmit — type + JSX diagnostics
 pnpm build        # vite build → dist/ (hashed assets, single index.html)
 pnpm preview      # serve the built dist/ on 4321
+pnpm cv           # regenerate public/cv/imron-rosdiana-cv.pdf from src/data
 ```
 
 ESLint checks TypeScript/React source, Vite config, and project scripts with a zero-warning limit. Prettier formats source and docs using 2-space indentation, double quotes, semicolons, and a 100-column print width. No test runner. Verification gate: `pnpm run lint` + `pnpm format:check` + `pnpm check` + `pnpm build`.
@@ -24,6 +25,8 @@ Use `pnpm run lint`; pnpm 12 has a built-in `pnpm lint` command that invokes ESL
 Tailwind classes are checked by `scripts/tailwind-canonical.mjs`, which calls Tailwind's `canonicalizeCandidates` API; `pnpm fix:tailwind` rewrites findings.
 
 **No** conventional `pnpm test`; "tests pass" is meaningless here. Say what you actually ran.
+
+`pnpm cv` builds the PDF from `src/data/*` with locally installed Chrome/Chromium and writes `public/cv/imron-rosdiana-cv.pdf`. Set `CHROME_PATH` if Chrome is not in a standard location. Re-run it after changing profile, experience, project, or skill data.
 
 ## What `tsc --noEmit` catches
 

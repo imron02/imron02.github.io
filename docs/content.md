@@ -16,6 +16,8 @@
 
 Components import directly. Change value, UI follows — no CMS, no fetch, no build-time content collection.
 
+`public/cv/imron-rosdiana-cv.pdf` is generated from these modules by `pnpm cv`. Do not edit the PDF by hand; regenerate it after changing profile, experience, project, or skill content.
+
 ## `profile`
 
 ```ts

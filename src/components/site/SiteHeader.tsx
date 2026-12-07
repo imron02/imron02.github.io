@@ -1,7 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Download, Menu, X } from "lucide-react";
 import { profile } from "../../data/profile";
+import { asset } from "../../lib/asset";
 import { cn } from "../../lib/cn";
+import { CV_FILENAME, CV_PATH } from "../../lib/cv";
+
+const CV_LINK =
+  "items-center gap-1.5 rounded-xs border border-primary/40 bg-tint-primary font-hud text-[10px] font-semibold tracking-[0.14em] text-primary uppercase motion-safe:transition-[background-color,color,box-shadow] motion-safe:duration-150 hover:bg-[color-mix(in_srgb,var(--color-primary)_12%,transparent)] hover:shadow-[0_0_14px_var(--color-glow-primary)]";
 
 const FeedbackToggle = lazy(() => import("../ui/FeedbackToggle"));
 
@@ -118,9 +123,19 @@ export default function SiteHeader({ active }: SiteHeaderProps) {
             <span className="absolute size-1.5 rounded-full bg-success motion-safe:animate-status-ping" />
             <span className="size-1.5 rounded-full bg-success" />
           </span>
-          <span className="sm:hidden">Open</span>
-          <span className="hidden sm:inline">{profile.availability}</span>
+          <span className="sm:hidden lg:inline xl:hidden">Open</span>
+          <span className="hidden sm:inline lg:hidden xl:inline">{profile.availability}</span>
         </span>
+
+        <a
+          href={asset(CV_PATH)}
+          download={CV_FILENAME}
+          aria-label="Download CV as PDF"
+          className={cn(CV_LINK, "hidden shrink-0 px-2.5 py-2 lg:inline-flex")}
+        >
+          <Download size={13} aria-hidden="true" />
+          <span className="hidden xl:inline">CV</span>
+        </a>
 
         <Suspense fallback={<span aria-hidden="true" className="block size-7.5 shrink-0" />}>
           <FeedbackToggle />
@@ -163,6 +178,16 @@ export default function SiteHeader({ active }: SiteHeaderProps) {
             {item.label}
           </a>
         ))}
+        <a
+          href={asset(CV_PATH)}
+          download={CV_FILENAME}
+          aria-label="Download CV as PDF"
+          onClick={() => closeMenu()}
+          className={cn(CV_LINK, "mt-1 flex justify-between px-3 py-2.5")}
+        >
+          <span>Download CV</span>
+          <Download size={14} aria-hidden="true" />
+        </a>
       </div>
     </header>
   );

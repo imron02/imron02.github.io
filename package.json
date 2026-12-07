@@ -11,6 +11,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "cv": "node scripts/generate-cv.mjs",
     "check": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0 && node scripts/tailwind-canonical.mjs",
     "lint:fix": "eslint . --fix",
