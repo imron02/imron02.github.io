@@ -1,26 +1,34 @@
 import type { SkillCategory } from "../../data/skills";
+import type { Messages } from "../../data/locales/messages";
+import { formatMessage } from "../../lib/locale";
 
-/**
- * Category meter: active-artifact ratio. Value derives from data; the
- * number is already in the DOM, `data-counter` animates it on view.
- */
-export default function SkillMeter({ category }: { category: SkillCategory }) {
+export default function SkillMeter({
+  category,
+  title,
+  rank,
+  messages,
+}: {
+  category: SkillCategory;
+  title: string;
+  rank: string;
+  messages: Messages["skills"];
+}) {
   const active = category.artifacts.filter((a) => a.inActiveUse).length;
   const total = category.artifacts.length;
   const percent = total === 0 ? 0 : Math.round((active / total) * 100);
-
+  const values = { category: title, percent, active, total };
   return (
     <div
       role="progressbar"
-      aria-label={`${category.title} active use ratio`}
+      aria-label={formatMessage(messages.progressName, { category: title })}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={percent}
-      aria-valuetext={`${percent}% — ${active} of ${total} tools in active use`}
+      aria-valuetext={formatMessage(messages.meterCaptions.valueText, values)}
     >
       <div className="flex items-baseline justify-between gap-2">
         <span className="font-body text-[11px] font-medium tracking-[0.04em] text-text-secondary">
-          In active use
+          {messages.meterCaptions.label}
         </span>
         <span className="font-display text-[20px] leading-none font-black text-text-primary">
           <span data-counter={String(percent)} data-suffix="%">
@@ -36,7 +44,7 @@ export default function SkillMeter({ category }: { category: SkillCategory }) {
         />
       </div>
       <p className="mt-1.5 font-mono text-[10px] tracking-[0.08em] text-text-secondary">
-        {active}/{total} tools · {category.rank}
+        {formatMessage(messages.meterCaptions.count, { active, total })} · {rank}
       </p>
     </div>
   );

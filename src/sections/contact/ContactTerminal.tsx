@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
-import { contactCopy } from "../../data/contact";
+import { useLocale, formatMessage } from "../../lib/locale";
+import { getContactCopy } from "../../data/locales/contact";
 import { profile } from "../../data/profile";
 import { REDUCED_MOTION_QUERY } from "../../lib/reduceMotion";
 
@@ -8,10 +9,11 @@ import { REDUCED_MOTION_QUERY } from "../../lib/reduceMotion";
  * DOM for reduced motion and no-JS. Pointer moves never re-trigger it.
  */
 export default function ContactTerminal() {
+  const { locale, messages } = useLocale();
+  const copy = getContactCopy(locale);
   const lineRef = useRef<HTMLSpanElement>(null);
   const played = useRef(false);
-
-  const prompt = `> open channel --to ${profile.email}`;
+  const prompt = formatMessage(messages.contact.terminal, { email: profile.email });
 
   useLayoutEffect(() => {
     const node = lineRef.current;
@@ -64,10 +66,10 @@ export default function ContactTerminal() {
             className="size-1.5 rounded-full bg-success motion-safe:animate-glow-pulse"
             aria-hidden="true"
           />
-          {contactCopy.eyebrow} {contactCopy.index}
+          {copy.eyebrow} {copy.index}
         </span>
         <span className="font-mono text-[11px] tracking-widest text-neon-secondary uppercase">
-          {contactCopy.ticker}
+          {copy.ticker}
         </span>
       </div>
       <div className="p-4 sm:p-5">
@@ -79,7 +81,7 @@ export default function ContactTerminal() {
           />
         </p>
         <p className="mt-3 max-w-[52ch] text-[14px] leading-relaxed text-text-secondary">
-          {contactCopy.description}
+          {copy.description}
         </p>
       </div>
     </div>

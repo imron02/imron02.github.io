@@ -1,10 +1,12 @@
 import { asset } from "../../lib/asset";
+import { useLocale } from "../../lib/locale";
 
 /**
  * Right hero column: the neon workspace frame with tilt + parallax. The 3D
  * HoloCore band lives below the grid; this frame is CSS 3D only, no canvas.
  */
 export default function HeroStage() {
+  const { messages } = useLocale();
   return (
     <div data-tilt="panel" className="relative rounded-l">
       <div className="relative overflow-hidden rounded-l border border-border bg-surface shadow-[0_30px_90px_var(--color-shadow-panel)]">
@@ -14,7 +16,7 @@ export default function HeroStage() {
               className="size-1.5 rounded-full bg-primary motion-safe:animate-glow-pulse"
               aria-hidden="true"
             />
-            LIVE WORKSPACE
+            {messages.shell.workspaceLabel}
           </span>
         </div>
         <div className="relative overflow-hidden">
@@ -23,7 +25,7 @@ export default function HeroStage() {
               src={asset("images/workspace.webp")}
               srcSet={`${asset("images/workspace-640.webp")} 640w, ${asset("images/workspace.webp")} 1200w`}
               sizes="(min-width: 1024px) 50vw, 100vw"
-              alt="Neon-lit developer workspace"
+              alt={messages.shell.workspaceAlt}
               width={1200}
               height={805}
               loading="eager"
@@ -46,7 +48,7 @@ export default function HeroStage() {
           </div>
           <div className="absolute bottom-3 left-3 flex items-center gap-2 rounded-xs border border-border bg-bg/80 px-2 py-1 font-mono text-[9px] tracking-[0.14em] text-neon-secondary uppercase backdrop-blur-sm">
             <span className="size-1 rounded-full bg-success" aria-hidden="true" />
-            Signal locked
+            {messages.shell.signalLocked}
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import Button from "../../components/ui/Button";
-import { contactCopy } from "../../data/contact";
+import { useLocale } from "../../lib/locale";
+import { getContactCopy } from "../../data/locales/contact";
 import { profile } from "../../data/profile";
 
 /**
@@ -7,6 +8,8 @@ import { profile } from "../../data/profile";
  * Rings decorative, `aria-hidden`; copy carries the meaning.
  */
 export default function ContactPortal() {
+  const { locale } = useLocale();
+  const copy = getContactCopy(locale);
   return (
     <div
       data-reveal
@@ -32,13 +35,13 @@ export default function ContactPortal() {
       />
       <div className="relative">
         <p className="font-mono text-[11px] tracking-[0.16em] text-neon-secondary uppercase">
-          {contactCopy.closing.kicker}
+          {copy.closing.kicker}
         </p>
         <p className="mx-auto mt-3 max-w-[30ch] font-display text-[clamp(1.6rem,4vw,2.6rem)] leading-tight font-black tracking-tight text-text-primary uppercase">
-          {contactCopy.closing.title}
+          {copy.closing.title}
         </p>
         <p className="mx-auto mt-3 max-w-[46ch] font-body text-[13px] leading-relaxed text-text-secondary">
-          “{contactCopy.closing.quote}”
+          “{copy.closing.quote}”
         </p>
         <div className="mt-6 flex justify-center">
           <Button href={`mailto:${profile.email}`} data-magnetic="0.25">

@@ -1,11 +1,14 @@
+import { useLocale } from "../../lib/locale";
+import { getProjectCopy } from "../../data/locales/projects";
 import { asset } from "../../lib/asset";
 import type { Project } from "../../data/projects";
-
 /**
  * Single project row: thumb, copy, tech chips, deep-link anchor.
  * `id` is the single-page `#project-<id>` deep link target with scroll offset.
  */
 export default function ProjectRow({ project, index }: { project: Project; index: number }) {
+  const { locale, messages } = useLocale();
+  const copy = getProjectCopy(locale, project);
   return (
     <li
       id={`project-${project.id}`}
@@ -33,18 +36,18 @@ export default function ProjectRow({ project, index }: { project: Project; index
             aria-hidden="true"
           />
           <span className="absolute top-2 left-2 font-mono text-[10px] tracking-[0.18em] text-neon-secondary">
-            {String(index + 1).padStart(2, "0")} :: {project.status.toUpperCase()}
+            {String(index + 1).padStart(2, "0")} :: {messages.work.projectStatus[project.status]}
           </span>
         </span>
         <span className="flex min-w-0 flex-col gap-2 p-4 sm:p-5">
           <span className="font-mono text-[10px] tracking-[0.18em] text-neon-secondary uppercase">
-            {project.sector}
+            {copy.sector}
           </span>
           <span className="font-display text-[17px] leading-tight font-bold tracking-[0.01em] text-text-primary uppercase">
-            {project.title}
+            {copy.title}
           </span>
           <span className="line-clamp-2 text-[13px] leading-relaxed text-text-secondary">
-            {project.summary ?? project.description}
+            {copy.summary ?? copy.description}
           </span>
           <span className="mt-auto flex flex-wrap items-center gap-1.5 pt-2">
             {project.technologies.slice(0, 4).map((tech) => (

@@ -1,3 +1,5 @@
+import { useLocale } from "../../lib/locale";
+import { getExperienceCopy } from "../../data/locales/experience";
 import type { ExperienceItem } from "../../data/experience";
 
 /**
@@ -5,6 +7,9 @@ import type { ExperienceItem } from "../../data/experience";
  * Active role gets the highlighted node; parallel contracts marked.
  */
 export default function RoleRow({ item, index }: { item: ExperienceItem; index: number }) {
+  const { locale, messages } = useLocale();
+  const copy = getExperienceCopy(locale, item);
+  const labels = messages.experience;
   return (
     <li
       data-reveal
@@ -20,21 +25,21 @@ export default function RoleRow({ item, index }: { item: ExperienceItem; index: 
       />
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <p className="font-body text-[15px] font-semibold text-text-primary">
-          {item.role}
+          {copy.role}
           {item.active && (
-            <span className="ml-2 text-[11px] font-medium text-primary">● Active</span>
+            <span className="ml-2 text-[11px] font-medium text-primary">● {labels.active}</span>
           )}
         </p>
         <p className="font-mono text-[11px] tracking-[0.08em] text-neon-secondary uppercase">
-          {item.start} → {item.end}
+          {copy.start} → {copy.end}
         </p>
       </div>
       <p className="font-body text-[12px] font-medium text-text-secondary">
-        {String(index + 1).padStart(2, "0")} · {item.company}
-        {item.parallel ? " · Parallel contract" : ""}
+        {String(index + 1).padStart(2, "0")} · {copy.company}
+        {item.parallel ? ` · ${labels.parallel}` : ""}
       </p>
-      {item.summary && (
-        <p className="text-[13px] leading-relaxed text-text-secondary">{item.summary}</p>
+      {copy.summary && (
+        <p className="text-[13px] leading-relaxed text-text-secondary">{copy.summary}</p>
       )}
       <p className="font-mono text-[11px] tracking-[0.04em] text-text-secondary">
         {item.technologies.join(" · ")}

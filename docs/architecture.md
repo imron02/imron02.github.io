@@ -6,16 +6,22 @@
 
 One static HTML page built by Vite + React 19 + TypeScript. No router, no SSR, no backend, no store. Six scroll sections share the same document; nav is anchor + scroll spy. Content comes from `src/data/*` and is rendered by React components.
 
-| Section       | Content source                                              | Role                                                                           |
-| ------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `#home`       | `profile.ts`, `projects.ts`, `experience.ts`                | Boot, glitch H1, HoloCore 3D, stats, marquee, featured rail                    |
-| `#about`      | `profile.ts`, `attributes.ts`, `experience.ts`, `skills.ts` | Identity, terminal bio, portrait showreel, fact tiles, career preview, toolkit |
-| `#work`       | `projects.ts`, `tech.ts`                                    | 18 projects, filter, 3D card stack, project summary                            |
-| `#skills`     | `skills.ts`                                                 | Category grid, meters, artifact cards, research log                            |
-| `#experience` | `experience.ts`                                             | DrawSVG timeline, depth rail, current-role summary, counters                   |
-| `#contact`    | `contact.ts`, `profile.ts`                                  | Typing terminal, channel cards, 3D portal, mailto CTA                          |
+| Section       | Content source                                                                            | Role                                                                           |
+| ------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `#home`       | `profile.ts`, `projects.ts`, `experience.ts`, `locales/profile.ts`, `locales/messages.ts` | Boot, glitch H1, HoloCore 3D, stats, marquee, featured rail                    |
+| `#about`      | `profile.ts`, `attributes.ts`, `experience.ts`, `skills.ts`, `locales/*`                  | Identity, terminal bio, portrait showreel, fact tiles, career preview, toolkit |
+| `#work`       | `projects.ts`, `tech.ts`, `locales/projects.ts`                                           | 19 projects, filter, 3D card stack, project summary                            |
+| `#skills`     | `skills.ts`, `locales/skills.ts`                                                          | Category grid, meters, artifact cards, research log                            |
+| `#experience` | `experience.ts`, `locales/experience.ts`                                                  | DrawSVG timeline, depth rail, current-role summary, counters                   |
+| `#contact`    | `contact.ts`, `profile.ts`, `locales/contact.ts`                                          | Typing terminal, channel cards, 3D portal, mailto CTA                          |
 
 Deep links use `#project-<id>` anchors; every section carries `scroll-mt-28` so the sticky header never covers a target.
+
+## Localization
+
+English and Indonesian share one page and its existing anchor URLs. First visit defaults to Indonesian; only explicit choices persist under `localStorage["imron:locale"]`. Invalid or unavailable storage also defaults to Indonesian. `<html lang>`, title, and description follow the selected locale; Open Graph metadata stays Indonesian for the shared URL.
+
+Canonical English content remains in `src/data/*`. Indonesian content lives in `src/data/locales/*` overlays keyed by stable data IDs. UI copy lives in `src/data/locales/messages.ts`; `SECTION_IDS` is the shared anchor identity for scroll spy, header, and footer. Do not translate IDs, product/company names, URLs, asset paths, or measured values.
 
 ## Shell
 
@@ -24,15 +30,16 @@ index.html
 ├─ pre-paint script      `data-motion="js"` only when JS + motion allowed, 2.5 s safety timer
 └─ #root
    └─ App
-      ├─ Backdrop        fixed z-0, aria-hidden, CSS gradients only
-      ├─ skip link       first focusable, jumps to #main
-      ├─ BootOverlay     one per session, ≤0.8 s, skipped under reduced motion
-      ├─ div             `.mx-auto max-w-300 px-4 sm:px-6`
-      │  ├─ SiteHeader   sticky neon chrome, anchor nav, mobile menu
-      │  ├─ main#main    relative z-10, holds the six sections
-      │  └─ SiteFooter   marquee ticker + anchor nav + status
-      ├─ ScrollProgress  fixed top bar, `data-progress`
-      └─ Reticle         pointer-fine cursor ring, aria-hidden
+      └─ LocaleContext.Provider  locale state; wraps the page shell and every section
+         ├─ Backdrop        fixed z-0, aria-hidden, CSS gradients only
+         ├─ skip link       first focusable, jumps to #main
+         ├─ BootOverlay     one per session, ≤0.8 s, skipped under reduced motion
+         ├─ div             `.mx-auto max-w-300 px-4 sm:px-6`
+         │  ├─ SiteHeader   sticky neon chrome, anchor nav, mobile menu, language picker
+         │  ├─ main#main    relative z-10, holds the six sections
+         │  └─ SiteFooter   marquee ticker + anchor nav + status
+         ├─ ScrollProgress  fixed top bar, `data-progress`
+         └─ Reticle         pointer-fine cursor ring, aria-hidden
 ```
 
 The root wrapper is `overflow-x-clip`; the Backdrop is fixed behind it. Do not add a full-page opaque wrapper — it hides the backdrop.
@@ -46,24 +53,24 @@ The root wrapper is `overflow-x-clip`; the Backdrop is fixed behind it. Do not a
 | Mobile menu             | `src/components/site/SiteHeader.tsx`   | Opens from the trigger, moves focus to the first link, Tab cycles inside only while open, Escape/outside click closes, focus returns to the trigger                                               |
 | Interaction feedback    | `src/hooks/useInteractionFeedback.ts`  | One delegated `click` listener plays a synthesized glitch stutter and a short vibration on controls only; on by default, muted from the header toggle, 50 ms cooldown, `data-no-feedback` opt-out |
 
-`NAV_ITEMS` in `SiteHeader.tsx` is the single source of anchor labels and ids; `App` derives the scroll-spy id list from it.
+`SECTION_IDS` in `src/data/locales/messages.ts` is the single source of section identity; each locale catalog supplies its navigation label.
 
 ## Motion engine
 
-Single entry point: `src/lib/motion/index.ts`, loaded at idle from `App`. It reads declarative data attributes and never owns copy.
+Single entry point: `src/lib/motion/index.ts`, loaded at idle from `App`. It reads declarative data attributes, never stores copy, and can stop/re-arm localized text hooks without restarting scroll, reveal, or pin work.
 
-| File            | Owns                                                                                                                                                                 |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `config.ts`     | `MOTION_QUERIES`, `REVEAL_MOTION`, `PARALLAX_MOTION`, `SPLIT_TYPE`, `currentBreakpoint()`, `revealAmount()` — every breakpoint number lives here                     |
-| `plugins.ts`    | Registers `ScrollTrigger`, `SplitText`, `DrawSVGPlugin` once                                                                                                         |
-| `useMotion.ts`  | `idle import + `destroyMotion()`cleanup, once from`App`                                                                                                              |
-| `reveal.ts`     | IntersectionObserver batches for `data-reveal`; ScrollTrigger for `data-reveal-mask` (a `clip-path` pre-state hides the node from observers); `data-scramble` decode |
-| `scroll.ts`     | `data-parallax` scrub, `data-pin-rail` + `[data-pin-track]` pin, `data-progress`, debounced refresh                                                                  |
-| `split.ts`      | `data-split` treatment per breakpoint                                                                                                                                |
-| `counters.ts`   | `data-counter` count-up with prefix/suffix/decimals                                                                                                                  |
-| `pointer.ts`    | `data-tilt` rotation + glare, `data-magnetic` pull                                                                                                                   |
-| `typewriter.ts` | one-shot `data-typewriter` typing; accessible source node holds the full copy                                                                                        |
-| `index.ts`      | `initMotion`, `teardownMotion`, `refreshMotion`, `destroyMotion`; reduced-motion removal and re-arm of `data-motion`                                                 |
+| File            | Owns                                                                                                                                                                                      |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `config.ts`     | `MOTION_QUERIES`, `REVEAL_MOTION`, `PARALLAX_MOTION`, `SPLIT_TYPE`, `currentBreakpoint()`, `revealAmount()` — every breakpoint number lives here                                          |
+| `plugins.ts`    | Registers `ScrollTrigger`, `SplitText`, `DrawSVGPlugin` once                                                                                                                              |
+| `useMotion.ts`  | `idle import + `destroyMotion()`cleanup, once from`App`                                                                                                                                   |
+| `reveal.ts`     | IntersectionObserver batches for `data-reveal`; ScrollTrigger for `data-reveal-mask` (a `clip-path` pre-state hides the node from observers); `data-scramble` decode                      |
+| `scroll.ts`     | `data-parallax` scrub, `data-pin-rail` + `[data-pin-track]` pin, `data-progress`, debounced refresh                                                                                       |
+| `split.ts`      | `data-split` treatment per breakpoint                                                                                                                                                     |
+| `counters.ts`   | `data-counter` count-up with prefix/suffix/decimals                                                                                                                                       |
+| `pointer.ts`    | `data-tilt` rotation + glare, `data-magnetic` pull                                                                                                                                        |
+| `typewriter.ts` | one-shot `data-typewriter` typing; accessible source node holds the full copy                                                                                                             |
+| `index.ts`      | `initMotion`, `teardownMotion`, `refreshMotion`, `destroyMotion`, `stopLocalizedTextMotion`, `syncLocalizedTextMotion`; locale switches re-arm only scramble, split, and typewriter hooks |
 
 Motion matrix (source: `src/lib/motion/config.ts`):
 

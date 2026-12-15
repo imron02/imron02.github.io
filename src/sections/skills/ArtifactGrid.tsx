@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { asset } from "../../lib/asset";
 import type { ArtifactIcon, SkillArtifact } from "../../data/skills";
+import type { ArtifactCopy } from "../../data/locales/skills";
 import Badge from "../../components/ui/Badge";
 
 const ICONS: Record<ArtifactIcon, LucideIcon> = {
@@ -30,16 +31,18 @@ const ICONS: Record<ArtifactIcon, LucideIcon> = {
   "scan-eye": ScanEye,
 };
 
-/**
- * Artifact cards for one category. Logos resolve through `asset()`; icon-only
- * artifacts use lucide glyphs. No hover-only content — everything readable
- * static, tilt is fine-pointer enhancement via `data-tilt`.
- */
-export default function ArtifactGrid({ artifacts }: { artifacts: SkillArtifact[] }) {
+export default function ArtifactGrid({
+  artifacts,
+  copy,
+}: {
+  artifacts: SkillArtifact[];
+  copy?: Record<string, ArtifactCopy>;
+}) {
   return (
     <ul className="mt-4 grid gap-3 sm:grid-cols-2">
       {artifacts.map((artifact) => {
         const Icon = artifact.icon ? ICONS[artifact.icon] : null;
+        const localized = copy?.[artifact.id];
         return (
           <li
             key={artifact.id}
@@ -65,7 +68,7 @@ export default function ArtifactGrid({ artifacts }: { artifacts: SkillArtifact[]
               ) : null}
               <div className="min-w-0">
                 <p className="truncate font-body text-[13px] font-semibold text-text-primary">
-                  {artifact.name}
+                  {localized?.name ?? artifact.name}
                 </p>
                 <p className="font-mono text-[10px] tracking-[0.08em] text-text-secondary">
                   {artifact.code}
@@ -78,7 +81,7 @@ export default function ArtifactGrid({ artifacts }: { artifacts: SkillArtifact[]
               )}
             </div>
             <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-text-secondary">
-              {artifact.description}
+              {localized?.description ?? artifact.description}
             </p>
           </li>
         );

@@ -1,9 +1,12 @@
+import { asset } from "../../lib/asset";
 import { useEffect, useRef } from "react";
 import { Maximize2, Play } from "lucide-react";
 import Button from "../../components/ui/Button";
 import IconButton from "../../components/ui/IconButton";
 import { profile } from "../../data/profile";
-import { asset } from "../../lib/asset";
+import { getProfileCopy } from "../../data/locales/profile";
+import { useLocale } from "../../lib/locale";
+import { getLoadedMotion } from "../../lib/motion/loadMotion";
 
 const { reel } = profile;
 
@@ -45,10 +48,15 @@ function requestVideoFullscreen(video: FullscreenVideo): void {
  * audible playback.
  */
 export default function AboutReel() {
+  const { locale, messages } = useLocale();
+  const copy = getProfileCopy(locale);
   const videoRef = useRef<HTMLVideoElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => () => unlockScroll(), []);
+  useEffect(() => {
+    getLoadedMotion()?.refreshMotion();
+  }, []);
 
   const openDialog = () => {
     const dialog = dialogRef.current;
@@ -98,7 +106,7 @@ export default function AboutReel() {
               {reel.durationLabel}
             </span>
             <IconButton
-              label="Play showreel"
+              label={messages.shell.showreelPlay}
               size="sm"
               aria-haspopup="dialog"
               onClick={openDialog}
@@ -117,7 +125,7 @@ export default function AboutReel() {
             playsInline
             preload="none"
             poster={asset(reel.poster)}
-            aria-label={`${reel.title} — animated showreel`}
+            aria-label={messages.shell.showreelName.replace("{title}", reel.title)}
           >
             <source src={asset(reel.src)} type="video/mp4" />
           </video>
@@ -131,7 +139,7 @@ export default function AboutReel() {
             </span>
           </span>
           <span className="shrink-0 font-mono text-[9px] tracking-[0.14em] text-text-muted uppercase">
-            {profile.workMode}
+            {copy.workMode}
           </span>
         </div>
       </div>
@@ -158,7 +166,7 @@ export default function AboutReel() {
                 className="size-1.5 rounded-full bg-primary motion-safe:animate-glow-pulse"
                 aria-hidden="true"
               />
-              {"//"} Now playing
+              {"//"} {messages.shell.showreelNowPlaying}
             </span>
             <span className="shrink-0 rounded-xs border border-secondary/30 bg-tint-secondary px-2 py-0.5 font-hud text-[9px] font-bold tracking-[0.12em] text-secondary uppercase">
               {reel.durationLabel}
@@ -176,7 +184,7 @@ export default function AboutReel() {
               id="about-reel-dialog-description"
               className="mt-2 text-[13px] leading-relaxed text-text-secondary"
             >
-              Watch the reel with sound? Go fullscreen or stay on the page.
+              {messages.shell.showreelDescription}
             </p>
 
             <div className="mt-6 grid gap-2.5" data-no-feedback>
@@ -186,7 +194,7 @@ export default function AboutReel() {
                 onClick={handleFullscreen}
                 className="w-full"
               >
-                Fullscreen + Sound
+                {messages.shell.showreelFullscreen}
               </Button>
               <Button
                 variant="secondary"
@@ -194,15 +202,15 @@ export default function AboutReel() {
                 onClick={handleInlinePlay}
                 className="w-full"
               >
-                Play Inline
+                {messages.shell.showreelInline}
               </Button>
               <Button variant="ghost" onClick={closeDialog} className="w-full">
-                Close
+                {messages.shell.showreelClose}
               </Button>
             </div>
 
             <p className="mt-4 text-center font-mono text-[9px] tracking-[0.14em] text-text-muted uppercase">
-              Sound enabled on selection
+              {messages.shell.showreelSound}
             </p>
           </div>
         </div>

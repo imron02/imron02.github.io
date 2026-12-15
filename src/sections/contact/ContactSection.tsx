@@ -1,4 +1,5 @@
-import { contactChannels, contactCopy } from "../../data/contact";
+import { useLocale } from "../../lib/locale";
+import { getContactChannel, getContactCopy, contactChannels } from "../../data/locales/contact";
 import ChannelCard from "./ChannelCard";
 import ContactPortal from "./ContactPortal";
 import ContactTerminal from "./ContactTerminal";
@@ -8,6 +9,8 @@ import ContactTerminal from "./ContactTerminal";
  * mailto CTA. Links resolve from data; no pin, no horizontal scroll.
  */
 export default function ContactSection() {
+  const { locale, messages } = useLocale();
+  const copy = getContactCopy(locale);
   return (
     <section
       id="contact"
@@ -18,14 +21,14 @@ export default function ContactSection() {
         data-reveal="left"
         className="font-mono text-[11px] tracking-[0.18em] text-neon-secondary uppercase"
       >
-        {"//"} 06 :: CONTACT
+        {"//"} 06 :: {messages.contact.eyebrow}
       </p>
       <h2
         id="contact-title"
         data-reveal
         className="mt-2 font-display text-[clamp(1.8rem,4.4vw,2.8rem)] font-black tracking-tight whitespace-pre-line text-text-primary uppercase"
       >
-        {contactCopy.title}
+        {copy.title}
       </h2>
 
       <div className="mt-8">
@@ -37,23 +40,27 @@ export default function ContactSection() {
           data-reveal
           className="font-mono text-[11px] tracking-[0.14em] text-neon-secondary uppercase"
         >
-          {contactCopy.channels.eyebrow}
+          {copy.channels.eyebrow}
         </p>
         <h3
           data-reveal
           className="mt-2 font-display text-[clamp(1.3rem,2.8vw,1.8rem)] font-bold tracking-tight text-text-primary uppercase"
         >
-          {contactCopy.channels.title}
+          {copy.channels.title}
         </h3>
         <p
           data-reveal
           className="mt-2 max-w-[52ch] text-[14px] leading-relaxed text-text-secondary"
         >
-          {contactCopy.channels.intro} {contactCopy.channels.meta}
+          {copy.channels.intro} {copy.channels.meta}
         </p>
         <ul className="mt-5 grid gap-4 md:grid-cols-3">
           {contactChannels.map((channel) => (
-            <ChannelCard key={channel.id} channel={channel} external={channel.id !== "email"} />
+            <ChannelCard
+              key={channel.id}
+              channel={getContactChannel(locale, channel)}
+              external={channel.id !== "email"}
+            />
           ))}
         </ul>
       </div>

@@ -1,8 +1,11 @@
 import { lazy, Suspense } from "react";
+import { useLocale } from "../../lib/locale";
 
 const SkillsContent = lazy(() => import("./SkillsContent"));
 
 export default function SkillsSection() {
+  const { messages } = useLocale();
+  const copy = messages.skills;
   return (
     <section
       id="skills"
@@ -13,14 +16,14 @@ export default function SkillsSection() {
         data-reveal="left"
         className="font-mono text-[10px] tracking-[0.22em] text-neon-secondary uppercase"
       >
-        {"//"} 04 :: SKILLS
+        {copy.eyebrow}
       </p>
       <h2
         id="skills-title"
         data-reveal
         className="mt-2 font-display text-[clamp(1.8rem,4.4vw,2.8rem)] font-black tracking-tight text-text-primary uppercase"
       >
-        Skills <span className="text-primary">&amp; tools</span>
+        {copy.heading} <span className="text-primary">{copy.headingAccent}</span>
       </h2>
       <Suspense>
         <SkillsContent />

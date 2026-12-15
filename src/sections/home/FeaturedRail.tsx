@@ -1,5 +1,7 @@
-import { asset } from "../../lib/asset";
 import { projects } from "../../data/projects";
+import { asset } from "../../lib/asset";
+import { useLocale } from "../../lib/locale";
+import { getProjectCopy, getFeaturedBlurb } from "../../data/locales/projects";
 
 const RAIL_COUNT = 6;
 
@@ -9,6 +11,7 @@ const RAIL_COUNT = 6;
  * single-page `#project-<id>` anchors owned by the work section.
  */
 export default function FeaturedRail() {
+  const { locale, messages } = useLocale();
   const railProjects = projects.slice(0, RAIL_COUNT);
 
   return (
@@ -17,13 +20,14 @@ export default function FeaturedRail() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-mono text-[10px] tracking-[0.22em] text-neon-secondary uppercase">
-              {"//"} SELECTED WORK
+              {"//"} {messages.shell.featuredRailLabel}
             </p>
             <h2
               id="featured-title"
               className="mt-2 font-display text-[clamp(1.8rem,4.4vw,2.8rem)] font-black tracking-tight text-text-primary uppercase"
             >
-              Featured <span className="text-primary">quests</span>
+              {messages.home.featuredHeading}{" "}
+              <span className="text-primary">{messages.home.featuredAccent}</span>
             </h2>
           </div>
           <a
@@ -31,7 +35,7 @@ export default function FeaturedRail() {
             data-magnetic="0.16"
             className="font-hud text-[10px] font-semibold tracking-[0.18em] text-primary uppercase hover:text-primary-hover"
           >
-            Open full archive →
+            {messages.home.featuredArchive}
           </a>
         </div>
 
@@ -70,10 +74,10 @@ export default function FeaturedRail() {
                 </span>
                 <span className="flex flex-1 flex-col gap-2 p-4">
                   <span className="font-display text-[15px] font-bold tracking-[0.02em] text-text-primary uppercase">
-                    {project.title.charAt(0) + project.title.slice(1).toLowerCase()}
+                    {getProjectCopy(locale, project).title}
                   </span>
                   <span className="line-clamp-2 text-[12px] leading-relaxed text-text-secondary">
-                    {project.description.split("—")[0].split(":")[0].trim()}
+                    {getFeaturedBlurb(locale, project)}
                   </span>
                   <span className="mt-auto flex items-center justify-between gap-2 pt-2 font-mono text-[10px] tracking-widest text-text-muted uppercase">
                     {project.technologies.slice(0, 2).join(" · ")}

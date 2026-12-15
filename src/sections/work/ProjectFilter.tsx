@@ -1,13 +1,8 @@
 import { projects, type ProjectFilter as Filter } from "../../data/projects";
+import { useLocale, formatMessage } from "../../lib/locale";
 import { cn } from "../../lib/cn";
 
-const FILTERS: Array<{ id: Filter | "all"; label: string }> = [
-  { id: "all", label: "All" },
-  { id: "web", label: "Web" },
-  { id: "mobile", label: "Mobile" },
-  { id: "fullstack", label: "Fullstack" },
-  { id: "labs", label: "Labs" },
-];
+const FILTER_IDS: Array<Filter | "all"> = ["all", "web", "mobile", "fullstack", "labs"];
 
 /**
  * Category filter: real client state, counts derive from `projects`.
@@ -20,19 +15,22 @@ export default function ProjectFilter({
   active: Filter | "all";
   onChange: (filter: Filter | "all") => void;
 }) {
+  const { messages } = useLocale();
   const countFor = (id: Filter | "all"): number =>
     id === "all" ? projects.length : projects.filter((p) => p.filters.includes(id)).length;
 
   return (
     <fieldset className="flex flex-wrap items-center gap-2">
-      <legend className="sr-only">Filter projects by discipline</legend>
-      {FILTERS.map((filter) => {
-        const selected = active === filter.id;
+      <legend className="sr-only">{messages.work.filterLegend}</legend>
+      {FILTER_IDS.map((id) => {
+        const selected = active === id;
+        const label = id === "all" ? messages.work.filters.all : messages.work.filters[id];
+        const count = countFor(id);
         return (
           <button
-            key={filter.id}
+            key={id}
             type="button"
-            onClick={() => onChange(filter.id)}
+            onClick={() => onChange(id)}
             aria-pressed={selected}
             className={cn(
               "rounded-xs border px-3 py-1.5 font-hud text-[10px] font-semibold tracking-[0.16em] uppercase transition-[border-color,color,background-color,box-shadow] duration-150",
@@ -41,11 +39,11 @@ export default function ProjectFilter({
                 : "border-border-subtle bg-surface/60 text-text-muted hover:border-primary/50 hover:text-text-primary",
             )}
           >
-            {filter.label}
+            {label}
             <span className="ml-1.5 font-mono text-[10px]" aria-hidden="true">
-              {countFor(filter.id)}
+              {count}
             </span>
-            <span className="sr-only">({countFor(filter.id)} projects)</span>
+            <span className="sr-only">{formatMessage(messages.work.projectCount, { count })}</span>
           </button>
         );
       })}
@@ -55,7 +53,7 @@ export default function ProjectFilter({
           onClick={() => onChange("all")}
           className="font-hud text-[10px] font-semibold tracking-[0.18em] text-secondary uppercase underline-offset-4 hover:underline"
         >
-          Reset
+          {messages.work.reset}
         </button>
       )}
     </fieldset>

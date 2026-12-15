@@ -26,7 +26,8 @@ declare global {
   }
 }
 
-let cleanups: Array<() => void> = [];
+let coreCleanups: Array<() => void> = [];
+let localizedTextCleanups: Array<() => void> = [];
 let reduceMedia: MediaQueryList | null = null;
 
 const onReduceChange = (event: MediaQueryListEvent): void => {
@@ -45,17 +46,31 @@ const onReduceChange = (event: MediaQueryListEvent): void => {
   initMotion();
 };
 
+export function stopLocalizedTextMotion(): void {
+  for (const cleanup of localizedTextCleanups) cleanup();
+  localizedTextCleanups = [];
+}
+
+export function syncLocalizedTextMotion(): void {
+  if (coreCleanups.length === 0 || prefersReducedMotion()) return;
+  if (localizedTextCleanups.length === 0) {
+    localizedTextCleanups = [initScramble(), initSplit(refreshMotion), initTypewriter()];
+  }
+  refreshMotion();
+}
+
 /** Kill every hook and trigger but keep the reduce listener bound. */
 function teardownMotion(): void {
-  for (const cleanup of cleanups) cleanup();
-  cleanups = [];
+  stopLocalizedTextMotion();
+  for (const cleanup of coreCleanups) cleanup();
+  coreCleanups = [];
   for (const trigger of ScrollTrigger.getAll()) trigger.kill();
   window.__motionReady = false;
   if (import.meta.env.DEV) window.__motion = undefined;
 }
 
 export function initMotion(): void {
-  if (cleanups.length > 0) return;
+  if (coreCleanups.length > 0) return;
 
   const root = document.documentElement;
   if (!reduceMedia) {
@@ -72,15 +87,8 @@ export function initMotion(): void {
   ScrollTrigger.config({ ignoreMobileResize: true });
   root.setAttribute("data-motion", "js");
   window.__motionReady = true;
-  cleanups = [
-    initReveal(),
-    initScramble(),
-    initCounters(),
-    initScroll(),
-    initSplit(),
-    initPointerEffects(),
-    initTypewriter(),
-  ];
+  coreCleanups = [initReveal(), initCounters(), initScroll(), initPointerEffects()];
+  syncLocalizedTextMotion();
 
   if (import.meta.env.DEV) {
     window.__motion = {
@@ -94,7 +102,7 @@ export function initMotion(): void {
 }
 
 export function refreshMotion(): void {
-  if (cleanups.length === 0) return;
+  if (coreCleanups.length === 0) return;
   ScrollTrigger.refresh();
 }
 

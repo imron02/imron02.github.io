@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
-import { profile } from "../../data/profile";
+import { getProfileCopy } from "../../data/locales/profile";
+import { useLocale } from "../../lib/locale";
 import CareerPreview from "./CareerPreview";
 import IdentityBlock from "./IdentityBlock";
 import ToolkitGrid from "./ToolkitGrid";
@@ -12,6 +13,8 @@ const AboutReel = lazy(() => import("./AboutReel"));
  * `data-reveal` / `data-scramble` / `data-counter` / `data-tilt` hooks.
  */
 export default function AboutSection() {
+  const { locale, messages } = useLocale();
+  const copy = getProfileCopy(locale);
   return (
     <section
       id="about"
@@ -22,17 +25,17 @@ export default function AboutSection() {
         data-reveal="left"
         className="font-mono text-[10px] tracking-[0.22em] text-neon-secondary uppercase"
       >
-        {"//"} 02 :: ABOUT
+        {messages.shell.aboutEyebrow}
       </p>
       <h2
         id="about-title"
         data-reveal
         className="mt-3 font-display text-[clamp(1.8rem,4.4vw,2.8rem)] font-black tracking-tight text-text-primary uppercase"
       >
-        About
+        {messages.about.heading}
       </h2>
       <p data-reveal className="mt-3 max-w-[52ch] text-[14px] leading-relaxed text-text-secondary">
-        {profile.aboutIntro}
+        {copy.aboutIntro}
       </p>
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,21rem)] lg:items-start lg:gap-12">

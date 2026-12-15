@@ -1,21 +1,24 @@
 import { cn } from "../../lib/cn";
 import { profile } from "../../data/profile";
+import { SECTION_IDS } from "../../data/locales/messages";
+import { getProfileCopy } from "../../data/locales/profile";
+import { formatMessage, useLocale } from "../../lib/locale";
 import Marquee from "../cyber/Marquee";
-import { NAV_ITEMS } from "./SiteHeader";
 
 interface SiteFooterProps {
   active: string;
 }
 
-const ticker = [
-  profile.availability,
-  `${profile.locationShort} · ${profile.utcOffsetLabel}`,
-  `${profile.yearsOfExperience} shipping web`,
-  profile.specializationLabel,
-  "NO TEMPLATE",
-].join("  //  ");
-
 export default function SiteFooter({ active }: SiteFooterProps) {
+  const { locale, messages } = useLocale();
+  const copy = getProfileCopy(locale);
+  const ticker = [
+    copy.availability,
+    `${profile.locationShort} · ${profile.utcOffsetLabel}`,
+    formatMessage(messages.shell.footerYears, { years: copy.yearsOfExperience }),
+    copy.specializationLabel,
+    messages.shell.noTemplate,
+  ].join("  //  ");
   return (
     <footer className="mt-16 sm:mt-20">
       <div
@@ -28,7 +31,7 @@ export default function SiteFooter({ active }: SiteFooterProps) {
         </span>
         <span className="font-mono text-[11px] tracking-[0.14em] text-primary uppercase"> ▸ </span>
         <span className="font-hud text-[11px] tracking-[0.14em] text-neon-secondary uppercase">
-          SYSTEM ONLINE
+          {messages.shell.tickerSystem}
         </span>
         <span className="font-mono text-[11px] tracking-[0.14em] text-text-secondary uppercase">
           {"//"}
@@ -49,26 +52,26 @@ export default function SiteFooter({ active }: SiteFooterProps) {
             Imron<span className="text-primary">::</span>World
           </a>
           <p className="mt-4 font-mono text-[12px] leading-relaxed tracking-[0.04em] text-text-secondary uppercase">
-            DESIGNED AS A PLAYABLE PORTFOLIO — NO TEMPLATE, NO GENERIC DASHBOARD
+            {messages.shell.footerSlogan}
           </p>
         </div>
         <nav
-          aria-label="Footer"
+          aria-label={messages.shell.footerNav}
           className="grid grid-cols-2 gap-x-12 gap-y-2 sm:grid-cols-3 lg:gap-x-16"
         >
-          {NAV_ITEMS.map((item) => (
+          {SECTION_IDS.map((id) => (
             <a
-              key={item.id}
-              href={`#${item.id}`}
-              aria-current={item.id === active ? "location" : undefined}
+              key={id}
+              href={`#${id}`}
+              aria-current={id === active ? "location" : undefined}
               className={cn(
                 "flex min-h-11 items-center font-body text-[12px] tracking-[0.04em] uppercase lg:min-h-8",
-                item.id === active
+                id === active
                   ? "font-semibold text-primary"
                   : "font-medium text-text-secondary transition-colors duration-150 hover:text-text-primary",
               )}
             >
-              {item.label}
+              {messages.nav[id]}
             </a>
           ))}
         </nav>
@@ -78,7 +81,7 @@ export default function SiteFooter({ active }: SiteFooterProps) {
               <span className="absolute size-1.5 rounded-full bg-success motion-safe:animate-status-ping" />
               <span className="size-1.5 rounded-full bg-success" />
             </span>
-            {profile.availability}
+            {copy.availability}
           </p>
           <p className="mt-2 font-mono text-[11px] tracking-[0.06em] text-text-secondary uppercase">
             {profile.locationShort} · {profile.utcOffsetLabel}

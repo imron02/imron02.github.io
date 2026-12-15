@@ -1,3 +1,4 @@
+import { useLocale } from "../../lib/locale";
 import { experience } from "../../data/experience";
 import CurrentDossier from "./CurrentDossier";
 import RoleRow from "./RoleRow";
@@ -8,6 +9,8 @@ import TimelineRail from "./TimelineRail";
  * desktop, semantic role rows, current-role summary with counters.
  */
 export default function ExperienceSection() {
+  const { messages } = useLocale();
+  const copy = messages.experience;
   return (
     <section
       id="experience"
@@ -18,17 +21,17 @@ export default function ExperienceSection() {
         data-reveal="left"
         className="font-mono text-[11px] tracking-[0.18em] text-neon-secondary uppercase"
       >
-        {"//"} 05 :: EXPERIENCE
+        {"//"} 05 :: {copy.eyebrow}
       </p>
       <h2
         id="experience-title"
         data-reveal
         className="mt-2 font-display text-[clamp(1.8rem,4.4vw,2.8rem)] font-black tracking-tight text-text-primary uppercase"
       >
-        Career <span className="text-primary">log</span>
+        {copy.heading} <span className="text-primary">{copy.headingAccent}</span>
       </h2>
       <p data-reveal className="mt-3 max-w-[52ch] text-[14px] leading-relaxed text-text-secondary">
-        {experience.length} roles on one timeline. Newest first — the current role is highlighted.
+        {copy.intro}
       </p>
 
       <div className="mt-8 grid grid-cols-[0.75rem_minmax(0,1fr)] gap-x-2 gap-y-6 lg:grid-cols-[80px_minmax(0,1fr)_300px] lg:gap-6">

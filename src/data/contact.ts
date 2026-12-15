@@ -61,4 +61,4 @@ export const contactCopy = {
     title: "READY FOR THE NEXT QUEST?",
     quote: "Let's turn an interesting idea into something meaningful.",
   },
-} as const;
+};

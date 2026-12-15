@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { profile } from "../../data/profile";
+import { useLocale } from "../../lib/locale";
 import { prefersReducedMotion } from "../../lib/reduceMotion";
 
 const SESSION_KEY = "imron:boot";
-const STEPS = ["MOUNTING SHELL", "LINKING NEON GRID", "ARMING INTERACTIONS", "READY"];
 const BOOT_DELAY = 600;
 const FADE_DURATION = 200;
 const DISMISS_EVENTS = ["keydown", "pointerdown", "wheel", "touchstart"] as const;
@@ -14,10 +14,10 @@ const DISMISS_EVENTS = ["keydown", "pointerdown", "wheel", "touchstart"] as cons
  * the component, so a StrictMode remount cannot leave a stuck overlay.
  */
 export default function BootOverlay() {
+  const { messages } = useLocale();
   const [mounted, setMounted] = useState(false);
   const [closing, setClosing] = useState(false);
   const [progress, setProgress] = useState(0);
-
   useEffect(() => {
     if (prefersReducedMotion()) return;
 
@@ -82,7 +82,13 @@ export default function BootOverlay() {
   if (!mounted) return null;
 
   const percent = Math.round(progress * 100);
-  const step = STEPS[Math.min(STEPS.length - 1, Math.floor(progress * STEPS.length))];
+  const step =
+    messages.shell.bootSteps[
+      Math.min(
+        messages.shell.bootSteps.length - 1,
+        Math.floor(progress * messages.shell.bootSteps.length),
+      )
+    ];
 
   return (
     <div
@@ -136,7 +142,7 @@ export default function BootOverlay() {
           role="status"
           aria-live="polite"
         >
-          <span>{progress < 1 ? "Initializing motion shell" : "Grid online"}</span>
+          <span>{progress < 1 ? messages.shell.bootStatus : messages.shell.bootReady}</span>
           <span aria-hidden="true" className="motion-safe:animate-caret-blink">
             _
           </span>

@@ -58,6 +58,7 @@ export default function CodeRain({ className }: CodeRainProps) {
 
     let width = 0;
     let height = 0;
+    let pixelRatio = 0;
     let columns = 0;
     let fontSize = 14;
     let drops: number[] = [];
@@ -71,8 +72,10 @@ export default function CodeRain({ className }: CodeRainProps) {
       const rect = canvas.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+      if (rect.width === width && rect.height === height && dpr === pixelRatio) return;
       width = rect.width;
       height = rect.height;
+      pixelRatio = dpr;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -133,6 +136,8 @@ export default function CodeRain({ className }: CodeRainProps) {
       { threshold: 0 },
     );
     observer.observe(canvas);
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(canvas);
 
     const onVisibility = (): void => {
       pageVisible = !document.hidden;
@@ -148,6 +153,7 @@ export default function CodeRain({ className }: CodeRainProps) {
     return () => {
       stop();
       observer.disconnect();
+      resizeObserver.disconnect();
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVisibility);
     };

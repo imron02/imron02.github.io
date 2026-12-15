@@ -1,4 +1,5 @@
 import { Volume2, VolumeX } from "lucide-react";
+import { useLocale } from "../../lib/locale";
 import { useSyncExternalStore } from "react";
 import {
   isFeedbackEnabled,
@@ -8,6 +9,7 @@ import {
 import IconButton from "./IconButton";
 
 export default function FeedbackToggle() {
+  const { messages } = useLocale();
   const enabled = useSyncExternalStore(subscribeFeedback, isFeedbackEnabled, () => false);
 
   const toggle = (): void => {
@@ -18,7 +20,7 @@ export default function FeedbackToggle() {
 
   return (
     <IconButton
-      label="Sound effects"
+      label={messages.shell.feedback}
       size="sm"
       tone={enabled ? "primary" : "default"}
       aria-pressed={enabled}

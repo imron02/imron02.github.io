@@ -7,7 +7,7 @@ import { gsap, SplitText } from "./plugins";
  * reverts its splits and tweens when the breakpoint changes so the accessible
  * text node is restored exactly once.
  */
-export function initSplit(): () => void {
+export function initSplit(onBuilt: () => void): () => void {
   const mm = gsap.matchMedia();
 
   const run = (type: "lines" | "lines,words"): (() => void) => {
@@ -35,6 +35,7 @@ export function initSplit(): () => void {
           }),
         );
       }
+      onBuilt();
     };
 
     document.fonts.ready.then(build);
