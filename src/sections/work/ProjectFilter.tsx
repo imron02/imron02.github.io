@@ -33,7 +33,7 @@ export default function ProjectFilter({
             onClick={() => onChange(id)}
             aria-pressed={selected}
             className={cn(
-              "rounded-xs border px-3 py-1.5 font-hud text-[10px] font-semibold tracking-[0.16em] uppercase transition-[border-color,color,background-color,box-shadow] duration-150",
+              "min-h-11 rounded-xs border px-3 py-1.5 font-hud text-[10px] font-semibold tracking-[0.16em] uppercase transition-[border-color,color,background-color,box-shadow] duration-150",
               selected
                 ? "border-primary bg-tint-primary text-primary shadow-[0_0_18px_var(--color-glow-primary)]"
                 : "border-border-subtle bg-surface/60 text-text-muted hover:border-primary/50 hover:text-text-primary",

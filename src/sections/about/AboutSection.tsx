@@ -45,9 +45,11 @@ export default function AboutSection() {
 
         <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-stretch">
           <div data-reveal="right" className="lg:sticky lg:top-24">
-            <Suspense fallback={null}>
-              <AboutReel />
-            </Suspense>
+            <div id="reel" className="scroll-mt-28">
+              <Suspense fallback={null}>
+                <AboutReel />
+              </Suspense>
+            </div>
           </div>
         </div>
 

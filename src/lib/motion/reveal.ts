@@ -63,9 +63,9 @@ export function initReveal(): () => void {
           batch,
           {
             opacity: 0,
-            x: (index: number) => starts[index].x,
-            y: (index: number) => starts[index].y,
-            scale: (index: number) => starts[index].scale,
+            x: (index: number) => starts[index]!.x,
+            y: (index: number) => starts[index]!.y,
+            scale: (index: number) => starts[index]!.scale,
           },
           {
             opacity: 1,

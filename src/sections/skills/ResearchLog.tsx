@@ -34,7 +34,7 @@ export default function ResearchLog({
       <ul className="mt-4 grid gap-3 lg:grid-cols-3">
         {researchThreads.map((thread) => {
           const Icon = threadIcon[thread.icon];
-          const copy = localized ? researchCopyId[thread.id] : thread;
+          const copy = localized ? (researchCopyId[thread.id] ?? thread) : thread;
           return (
             <li
               key={thread.id}

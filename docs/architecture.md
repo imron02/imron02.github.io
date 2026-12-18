@@ -2,7 +2,23 @@
 
 > Read when: composing the shell, adding a section, touching motion, or checking the JS budget.
 
-## Shipped site
+## Beyond the Code prototype
+
+The local branch `portfolio-3d` starts at `7c16a59c7961cbf7100bf98be00888e2d1effd12`. The previous release is documented below for rollback. The prototype keeps Vite, React, pnpm, a root base and native hash navigation. No publish step runs during local verification.
+
+- **P0**. The public archive and local data have the same 19 project titles in order. The public page also matched all 19 project hashes and all seven localized company and role names. The English Freelance entry is labeled Lepas in Indonesian. `src/data/projects.ts` drops the four placeholder destinations for q015–q018. `tests/data.test.mjs` checks legacy IDs, local translations, chapter references, layer boundaries and reverse poses. The old entry was 107.18 KB gzip. The local preview transferred 461,819 resource bytes at the baseline sample. Local captures are in `/private/tmp/baseline.png` and `/private/tmp/live.png`.
+- **P1**. `src/App.tsx` renders the story and contact before profile, work, skills and experience. `src/data/story.ts` supplies bilingual copy. `src/story/Story.tsx` handles chapter links and focus. `#reel` leads to the existing video, and direct project links open native details. The shell skips the boot overlay and starts with sound off. The header stores explicit view choices under `imron:view`. Static mode skips the 3D import. Short screens use document flow.
+- **P2**. `src/story/Mobile.tsx` measures the distance between the section and its sticky child. A native scroll listener feeds `src/story/progress.ts`. A single lazy React Three Fiber canvas in `src/three/Phone.tsx` replaces the globe in the rendered page. It draws on demand with an orthographic camera. Five boxes use local SVG illustrations from `src/story/screens.ts`. The same illustrations provide the static fallback. Existing GSAP and ScrollTrigger hooks handle archive effects. Story layout uses a CSS module and global theme tokens.
+- **P3–P4**. The desk uses existing workspace art. The dashboard, service path and retrieval example are HTML illustrations. A continuous camera journey, production GLBs, final posters and material work remain pending physical phone review. No production dashboard data or external artwork was added.
+- **P5**. Run `pnpm run lint`, `pnpm format:check`, `pnpm check`, `pnpm test`, `pnpm build`, then `pnpm test:e2e`. Build runs the data and progress tests. The Pages workflow runs browser checks before artifact upload. Playwright writes six chapters and five layer screenshots per viewport to `test-results/story-story-<width>/`. Local runs use installed Chrome and CI uses Playwright Chromium.
+
+### Local review evidence
+
+Chrome headless ran at 360×800, 390×844, 768×1024, 1366×768 and 1440×900. The five viewport checks, static archive with axe, mode and context loss, missing 3D chunk, native navigation and video dialog passed. A separate WebGL-disabled test passed. The axe scan covered the English static page. The video check covered initial pause and the dialog.
+
+Resource Timing samples at 850 ms totaled 307,071 bytes on the smaller two profiles and 339,563 bytes on the other three, excluding the navigation document. The lazy phone module transferred another 241,729 bytes. Vite reports 920.53 KB minified and 243.47 KB gzip for that chunk and warns about its uncompressed size. This exceeds the previous globe chunk budget. A 60-step scroll sampled 16.31 ms per animation frame at 360 px and 16.62 ms at 1366 px. These are headless scheduling samples. Physical GPU throughput, field vitals, memory growth across repeated journeys, screen readers, video transcript, real Android and iOS, and matching against a final mockup remain unverified.
+
+## Previous release reference
 
 One static HTML page built by Vite + React 19 + TypeScript. No router, no SSR, no backend, no store. Six scroll sections share the same document; nav is anchor + scroll spy. Content comes from `src/data/*` and is rendered by React components.
 

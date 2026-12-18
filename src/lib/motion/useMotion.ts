@@ -1,8 +1,12 @@
 import { useEffect } from "react";
 import { loadMotion } from "./loadMotion";
 
-export function useMotion(): void {
+export function useMotion(enabled = true): void {
   useEffect(() => {
+    if (!enabled) {
+      document.documentElement.removeAttribute("data-motion");
+      return;
+    }
     let cancelled = false;
     let destroy: (() => void) | undefined;
 
@@ -30,5 +34,5 @@ export function useMotion(): void {
       else window.clearTimeout(idle);
       destroy?.();
     };
-  }, []);
+  }, [enabled]);
 }

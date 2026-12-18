@@ -16,10 +16,10 @@ export default function LanguagePicker({ compact = false }: { compact?: boolean 
           key={option.locale}
           type="button"
           lang={option.locale}
-          aria-label={option.name}
+          aria-label={compact ? option.short + " · " + option.name : option.name}
           aria-pressed={locale === option.locale}
           variant={locale === option.locale ? "secondary" : "ghost"}
-          className={compact ? "size-8 min-h-8 px-1.5 text-[9px]" : "min-h-11 px-3 text-[10px]"}
+          className={compact ? "size-11 min-h-11 px-1.5 text-[9px]" : "min-h-11 px-3 text-[10px]"}
           onClick={() => setLocale(option.locale)}
         >
           {compact ? option.short : option.name}

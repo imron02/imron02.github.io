@@ -35,7 +35,11 @@
 
 @theme {
   /* IMRON // NEON GRID — base surfaces */
-  --color-bg: #05060b;
+  --color-bg: #070910;
+  --color-story: #54e6ed;
+  --color-rim: #de57b6;
+  --color-ink: #f5f7fa;
+  --color-copy: #c2cad6;
   --color-surface: #0a0d18;
   --color-surface-elevated: #101527;
   --color-surface-overlay: #141a2e;

@@ -38,7 +38,7 @@ function project(lon: number, lat: number): [number, number] {
 
 export function decodeRing(encoded: string): number[] {
   const coordinates: number[] = [];
-  const previous = [0, 0];
+  const previous: [number, number] = [0, 0];
   let value = 0;
   let shift = 0;
 
@@ -49,7 +49,7 @@ export function decodeRing(encoded: string): number[] {
       shift += 5;
       continue;
     }
-    const axis = coordinates.length % 2;
+    const axis = coordinates.length % 2 ? 1 : 0;
     previous[axis] += value & 1 ? -(value >> 1) - 1 : value >> 1;
     coordinates.push(previous[axis] / 100);
     value = 0;
@@ -64,7 +64,7 @@ function addRing(path: Path2D, ring: number[]): void {
   let right = -Infinity;
   const boundary = new Path2D();
   for (let index = 0; index < ring.length; index += 2) {
-    const [x, y] = project(ring[index], ring[index + 1]);
+    const [x, y] = project(ring[index]!, ring[index + 1]!);
     left = Math.min(x, left);
     right = Math.max(x, right);
     if (index === 0) boundary.moveTo(x, y);

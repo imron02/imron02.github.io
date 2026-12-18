@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getLoadedMotion } from "../../lib/motion/loadMotion";
 import { prefersReducedMotion } from "../../lib/reduceMotion";
 import { projects, type ProjectFilter as Filter } from "../../data/projects";
@@ -19,6 +19,13 @@ export default function WorkSection() {
   const listRef = useRef<HTMLUListElement>(null);
   const layout = useRef<Flip.FlipState | undefined>(undefined);
 
+  useEffect(() => {
+    const reset = () => {
+      if (location.hash.startsWith("#project-")) setActive("all");
+    };
+    window.addEventListener("hashchange", reset);
+    return () => window.removeEventListener("hashchange", reset);
+  }, []);
   const visible = active === "all" ? projects : projects.filter((p) => p.filters.includes(active));
 
   const changeFilter = (next: ActiveFilter) => {

@@ -309,7 +309,6 @@ export const projects: Project[] = [
     filters: ["web"],
     status: "completed",
     difficulty: "normal",
-    demoUrl: "https://example.com/quests/q015",
     featured: true,
   },
   {
@@ -324,7 +323,6 @@ export const projects: Project[] = [
     filters: ["mobile"],
     status: "completed",
     difficulty: "normal",
-    demoUrl: "https://example.com/quests/q016",
     featured: true,
   },
   {
@@ -339,7 +337,6 @@ export const projects: Project[] = [
     filters: ["mobile"],
     status: "completed",
     difficulty: "normal",
-    demoUrl: "https://example.com/quests/q017",
     featured: true,
   },
   {
@@ -354,7 +351,6 @@ export const projects: Project[] = [
     filters: ["mobile"],
     status: "completed",
     difficulty: "normal",
-    demoUrl: "https://example.com/quests/q018",
     featured: true,
   },
   {

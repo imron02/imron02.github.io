@@ -14,9 +14,9 @@ function parseRgb(value: string): [number, number, number] {
   const hex = value.trim().replace("#", "");
   if (hex.length === 3) {
     return [
-      Number.parseInt(hex[0] + hex[0], 16),
-      Number.parseInt(hex[1] + hex[1], 16),
-      Number.parseInt(hex[2] + hex[2], 16),
+      Number.parseInt(hex.charAt(0) + hex.charAt(0), 16),
+      Number.parseInt(hex.charAt(1) + hex.charAt(1), 16),
+      Number.parseInt(hex.charAt(2) + hex.charAt(2), 16),
     ];
   }
   return [
@@ -111,17 +111,17 @@ export default function CodeRain({ className }: CodeRainProps) {
 
       for (let index = 0; index < columns; index += 1) {
         const x = index * (width / columns);
-        const y = drops[index];
+        const y = drops[index] ?? 0;
         if (y > 0 && y < height + fontSize) {
-          const glyph = glyphs[Math.floor(Math.random() * glyphs.length)];
+          const glyph = glyphs[Math.floor(Math.random() * glyphs.length)] ?? "0";
           const neon = index % 3 === 0 ? secondary : primary;
           context.fillStyle = `rgba(${neon[0]}, ${neon[1]}, ${neon[2]}, ${Math.random() * 0.35 + 0.25})`;
           context.fillText(glyph, x, y);
           context.fillStyle = `rgba(${neon[0]}, ${neon[1]}, ${neon[2]}, 0.9)`;
           context.fillText(glyph, x, y);
         }
-        drops[index] += fontSize + 3 + Math.random() * 4;
-        if (drops[index] > height + Math.random() * 240) {
+        drops[index] = y + fontSize + 3 + Math.random() * 4;
+        if ((drops[index] ?? 0) > height + Math.random() * 240) {
           drops[index] = Math.random() * -height * 0.4;
         }
       }

@@ -6,7 +6,7 @@ export type SectionId = (typeof SECTION_IDS)[number];
 
 const en = {
   meta: {
-    title: "Imron World — Senior Frontend Engineer",
+    title: "Imron Rosdiana — Software Engineer",
     description:
       "Neon cyberpunk portfolio for Imron Rosdiana — senior frontend engineer crafting modern web and mobile experiences.",
   },
@@ -139,7 +139,7 @@ export type Messages = typeof en;
 
 const id = {
   meta: {
-    title: "Imron World — Frontend Senior",
+    title: "Imron Rosdiana — Software Engineer",
     description:
       "Portofolio cyberpunk neon Imron Rosdiana, frontend senior yang membangun pengalaman web dan aplikasi seluler modern.",
   },
@@ -148,7 +148,7 @@ const id = {
     primaryNav: "Navigasi utama",
     footerNav: "Navigasi footer",
     cv: "Unduh CV (Inggris)",
-    cvName: "Unduh CV berbahasa Inggris sebagai PDF",
+    cvName: "Unduh CV (Inggris) sebagai PDF",
     menuOpen: "Buka menu",
     menuClose: "Tutup menu",
     availabilityCompact: "Terbuka",

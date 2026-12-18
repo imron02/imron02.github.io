@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Download, Menu, X } from "lucide-react";
 import { SECTION_IDS } from "../../data/locales/messages";
-import { getProfileCopy } from "../../data/locales/profile";
+import type { Mode } from "../../story/progress";
 import { asset } from "../../lib/asset";
 import { cn } from "../../lib/cn";
 import { useLocale } from "../../lib/locale";
@@ -9,17 +9,19 @@ import { CV_FILENAME, CV_PATH } from "../../lib/cv";
 import LanguagePicker from "./LanguagePicker";
 
 const CV_LINK =
-  "items-center gap-1.5 rounded-xs border border-primary/40 bg-tint-primary font-hud text-[10px] font-semibold tracking-[0.14em] text-primary uppercase motion-safe:transition-[background-color,color,box-shadow] motion-safe:duration-150 hover:bg-[color-mix(in_srgb,var(--color-primary)_12%,transparent)] hover:shadow-[0_0_14px_var(--color-glow-primary)]";
+  "min-h-11 min-w-11 items-center gap-1.5 rounded-xs border border-primary/40 bg-tint-primary font-hud text-[10px] font-semibold tracking-[0.14em] text-primary uppercase motion-safe:transition-[background-color,color,box-shadow] motion-safe:duration-150 hover:bg-[color-mix(in_srgb,var(--color-primary)_12%,transparent)] hover:shadow-[0_0_14px_var(--color-glow-primary)]";
 
 const FeedbackToggle = lazy(() => import("../ui/FeedbackToggle"));
 
 interface SiteHeaderProps {
   active: string;
+  mode: Mode;
+  onMode: (mode: Mode) => void;
 }
 
-export default function SiteHeader({ active }: SiteHeaderProps) {
+export default function SiteHeader({ active, mode, onMode }: SiteHeaderProps) {
   const { locale, messages } = useLocale();
-  const copy = getProfileCopy(locale);
+
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -51,10 +53,10 @@ export default function SiteHeader({ active }: SiteHeaderProps) {
 
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
-        last.focus();
+        last?.focus();
       } else if (!event.shiftKey && document.activeElement === last) {
         event.preventDefault();
-        first.focus();
+        first?.focus();
       }
     };
 
@@ -75,27 +77,27 @@ export default function SiteHeader({ active }: SiteHeaderProps) {
   }, [open, closeMenu]);
 
   return (
-    <header className="sticky top-0 z-40 mt-3 rounded-m border border-border bg-surface/80 px-4 py-3 shadow-[0_12px_40px_var(--color-shadow-panel)] backdrop-blur-md xs:px-0.5 sm:mt-5 sm:px-5">
+    <header className="sticky top-0 z-40 bg-bg/90 py-2 shadow-[0_12px_40px_var(--color-shadow-panel)] backdrop-blur-md xs:px-0.5 ">
       <div className="flex flex-nowrap items-center gap-2 xs:gap-0.5 lg:gap-x-2 xl:gap-x-6">
         <a
           href="#home"
           data-magnetic="0.16"
-          className="flex min-w-0 shrink-0 items-center gap-2 font-display text-[12px] font-bold tracking-[0.03em] whitespace-nowrap text-text-primary uppercase xs:gap-1 xs:text-[11px] xs:tracking-[0.02em] sm:text-[15px] sm:tracking-[0.04em]"
+          className="flex min-h-11 min-w-11 shrink-0 items-center gap-2 font-display text-[12px] font-bold tracking-[0.03em] whitespace-nowrap text-text-primary uppercase xs:gap-1 xs:text-[11px] xs:tracking-[0.02em] sm:text-[15px] sm:tracking-[0.04em]"
         >
           <span
             className="grid size-6 place-items-center rounded-xs border border-primary/50 bg-tint-primary text-[10px] text-primary shadow-[0_0_14px_var(--color-glow-primary)] xs:size-5 xs:text-[9px]"
             aria-hidden="true"
           >
-            ◆
+            IR
           </span>
-          Imron<span className="text-primary">::</span>World
+          <span className="hidden xl:inline">Imron Rosdiana</span>
         </a>
 
         <nav
           aria-label={messages.shell.primaryNav}
-          className="mx-auto hidden items-center gap-1 lg:flex"
+          className="mx-auto hidden items-center gap-1 lg:flex [&_a]:min-h-11 [&_a]:content-center"
         >
-          {SECTION_IDS.map((id) => (
+          {SECTION_IDS.filter((id) => id !== "home").map((id) => (
             <a
               key={id}
               href={`#${id}`}
@@ -111,17 +113,19 @@ export default function SiteHeader({ active }: SiteHeaderProps) {
           ))}
         </nav>
 
-        <span className="ml-auto flex min-w-0 shrink-0 items-center gap-1.5 rounded-full border border-success/30 bg-tint-success px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.12em] whitespace-nowrap text-success uppercase xs:gap-1 xs:px-1.5 xs:text-[9px] xs:tracking-[0.08em] lg:ml-0">
-          <span className="relative grid size-1.5 place-items-center" aria-hidden="true">
-            <span className="absolute size-1.5 rounded-full bg-success motion-safe:animate-status-ping" />
-            <span className="size-1.5 rounded-full bg-success" />
-          </span>
-          <span className="sm:hidden lg:inline xl:hidden">
-            {messages.shell.availabilityCompact}
-          </span>
-          <span className="hidden sm:inline lg:hidden xl:hidden">{copy.availability}</span>
-        </span>
-
+        <a className="ml-auto flex min-h-11 items-center text-sm text-secondary-soft" href="#reel">
+          Video
+        </a>
+        <select
+          className="min-h-11 max-w-22 bg-surface text-sm text-text-primary"
+          value={mode}
+          onChange={(e) => onMode(e.target.value as Mode)}
+          aria-label={locale === "id" ? "Tampilan" : "View"}
+        >
+          <option value="full">{locale === "id" ? "Animasi 3D" : "Full 3D"}</option>
+          <option value="lite">3D Lite</option>
+          <option value="static">{locale === "id" ? "Ringan" : "Static"}</option>
+        </select>
         <a
           href={asset(CV_PATH)}
           download={CV_FILENAME}
@@ -142,7 +146,7 @@ export default function SiteHeader({ active }: SiteHeaderProps) {
         <button
           ref={triggerRef}
           type="button"
-          className="grid size-9 shrink-0 place-items-center rounded-xs border border-border bg-surface-elevated text-text-secondary lg:hidden"
+          className="grid size-11 shrink-0 place-items-center rounded-xs border border-border bg-surface-elevated text-text-secondary lg:hidden"
           aria-expanded={open}
           aria-controls="site-mobile-menu"
           aria-label={open ? messages.shell.menuClose : messages.shell.menuOpen}
@@ -161,7 +165,7 @@ export default function SiteHeader({ active }: SiteHeaderProps) {
           !open && "hidden",
         )}
       >
-        {SECTION_IDS.map((id) => (
+        {SECTION_IDS.filter((id) => id !== "home").map((id) => (
           <a
             key={id}
             href={`#${id}`}

@@ -9,6 +9,7 @@ import { experience } from "../../data/experience";
 export default function CurrentDossier() {
   const { locale, messages } = useLocale();
   const current = experience.find((item) => item.active) ?? experience[0];
+  if (!current) return null;
   const copy = getExperienceCopy(locale, current);
   const labels = messages.experience;
   const companies = new Set(experience.filter((i) => !i.parallel).map((i) => i.company));
