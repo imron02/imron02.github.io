@@ -1,6 +1,10 @@
 import { useLocale } from "../../lib/locale";
 import { getContactChannel, getContactCopy, contactChannels } from "../../data/locales/contact";
 import ChannelCard from "./ChannelCard";
+import { ChapterNav } from "../../story/Story";
+import { chapters } from "../../data/story";
+import { asset } from "../../lib/asset";
+import { CV_PATH } from "../../lib/cv";
 import ContactPortal from "./ContactPortal";
 import ContactTerminal from "./ContactTerminal";
 
@@ -28,7 +32,7 @@ export default function ContactSection() {
         data-reveal
         className="mt-2 font-display text-[clamp(1.8rem,4.4vw,2.8rem)] font-black tracking-tight whitespace-pre-line text-text-primary uppercase"
       >
-        {copy.title}
+        {chapters[5].body[locale]}
       </h2>
 
       <div className="mt-8">
@@ -66,6 +70,13 @@ export default function ContactSection() {
       </div>
 
       <ContactPortal />
+      <div className="flex gap-5 py-5">
+        <a href={asset(CV_PATH)} download>
+          {messages.shell.cv}
+        </a>
+        <a href="#home">↑ {messages.nav.home}</a>
+      </div>
+      <ChapterNav index={5} />
     </section>
   );
 }

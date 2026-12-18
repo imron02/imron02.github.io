@@ -21,7 +21,7 @@ export default function FeedbackToggle() {
   return (
     <IconButton
       label={messages.shell.feedback}
-      size="sm"
+      className="size-11"
       tone={enabled ? "primary" : "default"}
       aria-pressed={enabled}
       onClick={toggle}

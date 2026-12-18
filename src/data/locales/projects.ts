@@ -129,6 +129,6 @@ export function getProjectCopy(locale: Locale, project: Project): ProjectCopy {
 }
 
 export function getFeaturedBlurb(locale: Locale, project: Project): string {
-  if (locale === "id" && featuredBlurbId[project.id]) return featuredBlurbId[project.id];
-  return project.description.split("—")[0].split(":")[0].trim();
+  if (locale === "id" && featuredBlurbId[project.id]) return featuredBlurbId[project.id]!;
+  return project.description.split(/[—:]/)[0]!.trim();
 }

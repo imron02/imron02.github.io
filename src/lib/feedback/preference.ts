@@ -4,10 +4,9 @@ const listeners = new Set<() => void>();
 
 function readEnabled(): boolean {
   try {
-    // On by default; only an explicit mute is persisted.
-    return window.localStorage.getItem(STORAGE_KEY) !== "off";
+    return window.localStorage.getItem(STORAGE_KEY) === "on";
   } catch {
-    return true;
+    return false;
   }
 }
 

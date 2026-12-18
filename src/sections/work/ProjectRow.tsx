@@ -1,3 +1,4 @@
+import { example } from "../../data/story";
 import { useLocale } from "../../lib/locale";
 import { getProjectCopy } from "../../data/locales/projects";
 import { asset } from "../../lib/asset";
@@ -14,10 +15,7 @@ export default function ProjectRow({ project, index }: { project: Project; index
       id={`project-${project.id}`}
       className="scroll-mt-28 overflow-hidden rounded-m border border-border-subtle bg-surface/80 transition-[border-color,box-shadow] duration-150 hover:border-primary/60 hover:shadow-[0_0_38px_var(--color-glow-primary)]"
     >
-      <a
-        href={project.demoUrl ?? `#project-${project.id}`}
-        target={project.demoUrl ? "_blank" : undefined}
-        rel={project.demoUrl ? "noreferrer" : undefined}
+      <div
         data-tilt="card"
         className="group grid gap-0 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
       >
@@ -46,11 +44,11 @@ export default function ProjectRow({ project, index }: { project: Project; index
           <span className="font-display text-[17px] leading-tight font-bold tracking-[0.01em] text-text-primary uppercase">
             {copy.title}
           </span>
-          <span className="line-clamp-2 text-[13px] leading-relaxed text-text-secondary">
+          <span className="text-[13px] leading-relaxed text-text-secondary">
             {copy.summary ?? copy.description}
           </span>
           <span className="mt-auto flex flex-wrap items-center gap-1.5 pt-2">
-            {project.technologies.slice(0, 4).map((tech) => (
+            {project.technologies.slice(0, 3).map((tech) => (
               <span
                 key={tech}
                 className="rounded-xs border border-border-subtle bg-bg/60 px-2 py-0.5 font-mono text-[9px] tracking-[0.12em] text-text-muted uppercase"
@@ -58,12 +56,33 @@ export default function ProjectRow({ project, index }: { project: Project; index
                 {tech}
               </span>
             ))}
-            <span className="ml-auto font-mono text-[11px] text-primary" aria-hidden="true">
-              ↗
-            </span>
           </span>
         </span>
-      </a>
+      </div>
+      <details className="px-5 pb-3">
+        <summary className="min-h-11 cursor-pointer content-center text-story">
+          {locale === "id" ? "Detail proyek" : "Project details"}
+        </summary>
+        {copy.summary && <p>{copy.description}</p>}
+        {project.id === "q001" && <p>{example.contribution[locale]}</p>}
+        <p>
+          {locale === "id" ? "Teknologi" : "Technologies"} · {project.technologies.join(" · ")}
+        </p>
+        <p>
+          {messages.work.projectStatus[project.status]} ·{" "}
+          {project.filters.map((id) => messages.work.filters[id]).join(" / ")}
+        </p>
+        {project.demoUrl && (
+          <a
+            className="inline-flex min-h-11 items-center text-story"
+            href={project.demoUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {copy.title} ↗
+          </a>
+        )}
+      </details>
     </li>
   );
 }

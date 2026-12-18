@@ -36,7 +36,6 @@ export default function ChannelCard({
         target={external ? "_blank" : undefined}
         rel={external ? "noreferrer" : undefined}
         className="group flex min-h-11 flex-col gap-2 rounded-m border border-border-subtle bg-surface/70 p-4 transition-[border-color,box-shadow] duration-150 hover:border-primary/60 hover:shadow-[0_0_38px_var(--color-glow-primary)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:p-5"
-        aria-label={`${channel.title} — ${HANDLES[channel.id]}`}
       >
         <span className="flex items-center justify-between gap-2">
           <span className="font-mono text-[11px] tracking-widest text-neon-secondary uppercase">
