@@ -71,7 +71,11 @@ for (const [width, height] of [
       console.log("bounds", width, await page.locator("#mobile>div").boundingBox());
     }
     expect(errors).toEqual([]);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
   });
 }
 test("static archive", async ({ page, request }) => {
